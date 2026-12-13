@@ -311,7 +311,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
   function mapUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
-  function dirUrl(o,d){ return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(d) + '&travelmode=transit'; }
+  function dirUrl(o,d,m){ return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(d) + '&travelmode=' + (m || 'transit'); }
   function n(v, d){ var x = Number(v); return (isFinite(x) ? x : d); }
   function won(x){ return Math.round(x).toLocaleString('ko-KR'); }
   function yen(x){ return Math.round(x).toLocaleString('ko-KR'); }
@@ -320,7 +320,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
   var P = {
     icn:  '인천공항 제2여객터미널',
     kix:  '34.4343865,135.2426096',
-    stay: '34.6669677,135.5061197',
+    stay: '34.6636288,135.5096730',
     namba: '34.6629331,135.5022953',
     nihon: '34.6669677,135.5061197',
     benten:'34.6701578,135.4619871',
@@ -380,11 +380,11 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
        memo:'셔틀을 놓쳤을 때는 <b>난카이 공항급행(1인 970엔·45분)</b>으로 난바역 → 니혼바시역 8번 출구 도보 7분이 대안이에요.'},
       {t:'15:50', ic:'🏠', tt:'숙소 체크인 · 짐 풀고 30분 쉼', sub:'쿠로몬시장 부근 · 니혼바시역 8번 출구 도보 6~8분',
        memo:'사전 체크인 QR로 셀프 체크인. 변기·세면대·욕조가 분리돼 있고 큰 캐리어 3개를 펼 수 있어요.',
-       map:{q:P.stay, l:'주변 지도'}},
+       map:{q:P.stay, l:'숙소 지도'}},
       {t:'17:00', ic:'🚶', tt:'숙소 → 난바시티 본관', sub:'도보 13분 · 0.9km',
        leg:{kind:'도보', sum:'13분 · 0.9km', steps:[
          {m:'walk', b:'도보 13분', s:'쿠로몬시장을 지나 남쪽으로 — 난바시티 본관 지하 1층'}
-       ]}},
+       ], dir:{o:P.stay, d:P.nambacity, l:'숙소에서 길찾기', mode:'walking'}}},
       {t:'17:15', ic:'👟', tt:'오니츠카타이거 · 난바시티 본관 B1', sub:'11:00~21:00 · 약 30~40분',
        memo:'<b>GSM OYSTER GREY/OFF-WHITE · 1183C656.020 · 27.5cm · ¥16,500</b>(한국 정가 210,000원). 실물 피팅 후 계산. 결제는 세금 포함, 환급은 공항 세관에서.',
        map:{q:P.nambacity, l:'매장 지도'}},
@@ -410,7 +410,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
        memo:'사카이스지 쪽 입구는 20:00에 닫아요 — <b>아케이드 쪽 입구</b>로 들어가세요. 생수·빵·과일·계란.',
        map:{q:P.nakagawa}},
       {t:'22:35', ic:'🌙', tt:'숙소 복귀', sub:'도보 7분',
-       leg:{kind:'도보', sum:'7분', steps:[{m:'walk', b:'도보 7분', s:'아케이드 → 쿠로몬시장 골목 → 숙소'}]}}
+       leg:{kind:'도보', sum:'7분', steps:[{m:'walk', b:'도보 7분', s:'아케이드 → 쿠로몬시장 골목 → 숙소'}], dir:{o:P.nakagawa, d:P.stay, l:'숙소로 길찾기', mode:'walking'}}}
     ]
   },
   {
@@ -425,7 +425,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
       {t:'07:20', ic:'🚶', tt:'숙소 출발 → 츠루동탄 소에몬초점', sub:'도보 약 10분',
        leg:{kind:'도보', sum:'10분', steps:[
          {m:'walk', b:'도보 10분', s:'쿠로몬시장을 지나 니혼바시역 골길에서 우회전 → 도톤보리 강 앞'}
-       ]}},
+       ], dir:{o:P.stay, d:P.tsurudontan, l:'숙소에서 길찾기', mode:'walking'}}},
       {t:'07:40', ic:'🚌', tt:'라쿠투어 미팅 · 츠루동탄 소에몬초점 앞', sub:'빨간 피켓 · 07:50 버스 출발',
        memo:'가이드에게 예약자 이름을 말하고 바우처를 보여줘요. 투어비에 가이드·버스·주차비 포함, <b>청수사 500엔 + 금각사 500엔</b>과 점심은 별도.',
        map:{q:P.tsurudontan}},
@@ -465,7 +465,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
        memo:'1일차에 못 산 게 있으면 여기서. 22시 이후가 훨씬 덜 붐벼요.',
        map:{q:P.donki}},
       {t:'21:40', ic:'🌙', tt:'숙소 복귀', sub:'도보 7~8분',
-       leg:{kind:'도보', sum:'7~8분', steps:[{m:'walk', b:'도보 7~8분', s:'도톤보리 → 쿠로몬시장 → 숙소'}]}}
+       leg:{kind:'도보', sum:'7~8분', steps:[{m:'walk', b:'도보 7~8분', s:'도톤보리 → 쿠로몬시장 → 숙소'}], dir:{o:P.donki, d:P.stay, l:'숙소로 길찾기', mode:'walking'}}}
     ]
   },
   {
@@ -485,14 +485,14 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
          {m:'line', tag:'HS', c:L.hanshin, b:'한신 난바선 · 2정거장', s:'오사카난바 → 니시쿠조 (근철+한신 400엔)'},
          {m:'line', tag:'JR', c:L.jr, b:'환승 · JR 유니버설시티행', s:'니시쿠조 → 유니버설시티 · 180엔'},
          {m:'walk', b:'도보 5분', s:'유니버설시티역 → USJ 게이트'}
-       ], dir:{o:P.nihon, d:P.usj, l:'전철 길찾기'}}},
+       ], dir:{o:P.stay, d:P.usj, l:'숙소에서 전철 길찾기'}}},
       {t:'08:00', ic:'🎡', tt:'USJ 게이트 도착 · 가방 검사', sub:'08:25 입장 · 공식 08:30 개장',
        memo:'연말엔 조기 개장해요. <b>캔·유리병·외부 음식 반입 금지</b>, 가방은 작은 것으로. 입장권 QR 3장은 게이트 리더기에 직접.',
        map:{q:P.usj}},
       {t:'08:30', ic:'🪄', tt:'해리포터 · 포비든 저니', sub:'개장 직후 35분 · 싱글라이더면 더 빨라요',
        memo:'스릴을 좋아하면 할리우드 드림도 바로 옆이에요.'},
       {t:'09:30', ic:'🦈', tt:'아미티 빌리지 · 죠스', sub:'09~11시 70분대 · 싱글 5~15분',
-       memo:'씻어서 젖는 어트랙션이라 추운 날엔 대충 단속하고 싶으면 싱글라이더 줄을 쓰세요.'},
+       memo:'물이 튀는 어트랙션이라 추운 날엔 짧게 타고 싶으면 싱글라이더 줄을 쓰세요.'},
       {t:'11:00', ic:'🍔', tt:'이른 점심 · 아미티 랜딩 레스토랑', sub:'약 45분', memo:'12시 피크를 피해 11:00 입장. 11:50엔 일어나 12:45 닌텐도 존 입구로.'},
       {t:'12:45', ic:'🍄', tt:'닌텐도 존 입구 대기', sub:'13:00 확약권 3장 제시',
        memo:'확약권은 <b>입장만</b> 보장해요(익스프레스 아님). 재입장 불가라 화장실은 미리.'},
@@ -521,7 +521,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
          {m:'line', tag:'C', c:L.chuo, b:'주오선 1번선 · 4정거장', s:'벤텐초 → 사카이스지혼마치 (사카이스지혼마치·학연나라토미가오카 방면)'},
          {m:'line', tag:'K', c:L.sakaisuji, b:'환승 · 사카이스지선 · 2정거장', s:'사카이스지혼마치 → 니혼바시 (덴가차야 방면)'},
          {m:'walk', b:'도보 7분', s:'니혼바시역 8번 출구 → 숙소 (21:05~21:10 도착)'}
-       ], dir:{o:P.soraniwa, d:P.nihon, l:'지하철 길찾기'}}},
+       ], dir:{o:P.soraniwa, d:P.stay, l:'숙소까지 지하철 길찾기'}}},
       {t:'21:10', ic:'🌙', tt:'숙소 도착 · 다음 날 체크아웃 준비', sub:'짐 싸기',
        memo:'우버(3,800~4,500엔) 대신 지하철로 왔어요. 내일 08:30 체크아웃 — 캐리어 3개 정리.'}
     ]
@@ -544,7 +544,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
          {m:'line', tag:'S', c:L.sennichi, b:'센니치마에선 · 1정거장', s:'니혼바시 → 난바 (08:56)'},
          {m:'line', tag:'M', c:L.mido, b:'환승 · 미도스지선 우메다 방면', s:'난바 → 우메다 (09:10)'},
          {m:'walk', b:'도보 9분', s:'우메다역 → 우메다 스카이빌딩'}
-       ], dir:{o:P.nihon, d:P.sky, l:'지하철 길찾기'}}},
+       ], dir:{o:P.stay, d:P.sky, l:'숙소에서 지하철 길찾기'}}},
       {t:'09:20', ic:'🗼', tt:'우메다 스카이빌딩 · 39층 티켓 카운터', sub:'조이패스 QR 교환 · 17시까지 무료 · 재입장 불가',
        memo:'QR은 각자 1장. 40층·옥상 링 전망대까지 올라가요.',
        map:{q:P.sky}},
@@ -568,7 +568,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
          {m:'walk', b:'도보 3분', s:'겐야 → 기타하마역'},
          {m:'line', tag:'K', c:L.sakaisuji, b:'사카이스지선 · 3정거장', s:'기타하마 → 니혼바시 (12:29)'},
          {m:'walk', b:'도보 7분', s:'니혼바시역 8번 출구 → 숙소 1층 코인락커'}
-       ], dir:{o:P.genya, d:P.nihon, l:'지하철 길찾기'}}},
+       ], dir:{o:P.genya, d:P.stay, l:'숙소까지 지하철 길찾기'}}},
       {t:'12:45', ic:'🧳', tt:'캐리어 3개 회수', sub:'숙소 1층 코인락커',
        memo:'12:50까지 숙소 앞. 픽업 차가 오면 문 앞에서 바로.'},
       {t:'13:00', ic:'🚐', tt:'INNN 샌딩 픽업 · 숙소 앞', sub:'13:00~13:15 · 간사이 T1 14:20 전후',
@@ -652,7 +652,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
     leg.steps.forEach(function(s){ h += stepHtml(s); });
     h += '</ul>';
     if(leg.dir){
-      h += '<div class="maps"><a class="mini" href="' + dirUrl(leg.dir.o, leg.dir.d) + '" target="_blank" rel="noopener noreferrer">🧭 ' +
+      h += '<div class="maps"><a class="mini" href="' + dirUrl(leg.dir.o, leg.dir.d, leg.dir.mode) + '" target="_blank" rel="noopener noreferrer">🧭 ' +
            esc(leg.dir.l || '길찾기') + '</a></div>';
     }
     return h + '</div>';

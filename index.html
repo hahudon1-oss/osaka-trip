@@ -387,6 +387,117 @@ body.sheetOpen{overflow:hidden}
 .rt .acts a,.rt .acts button{flex:1 1 40%;display:flex;align-items:center;justify-content:center;min-height:37px;font:inherit;font-size:11.5px;font-weight:800;border-radius:9px;border:1.5px solid var(--accent);background:var(--sheet);color:var(--accent);text-decoration:none;cursor:pointer;padding:0 7px;white-space:nowrap}
 .rt .acts .p{background:var(--accent);color:#fff}
 .rt .acts .w{border-color:var(--bad);color:var(--bad)}
+
+/* ===== 🚻 화장실 · ☕ 휴식 ===== */
+.restBox{margin-top:9px;border:1px solid var(--line);background:var(--raise);border-radius:11px;overflow:hidden}
+.restBox>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 10px;
+  font-size:11.5px;font-weight:800;color:var(--dim);line-height:1.4;
+}
+.restBox>summary::-webkit-details-marker{display:none}
+.restBox>summary::after{content:"⌄";margin-left:2px;font-size:11px;opacity:.8}
+.restBox[open]>summary{border-bottom:1px dashed var(--line);color:var(--ink)}
+.restBox>summary .rc{
+  margin-left:auto;font-size:9.5px;font-weight:800;background:var(--sheet);
+  border:1px solid var(--line);border-radius:999px;padding:1px 6px;color:var(--dim);
+}
+.restList{padding:3px 10px 7px}
+.restItem{display:flex;gap:7px;padding:5px 0;font-size:11.5px;line-height:1.55;color:var(--ink);font-weight:600}
+.restItem+.restItem{border-top:1px dashed var(--line)}
+.restItem .ri{flex:0 0 15px;font-size:12px;line-height:1.4}
+.restItem b{font-weight:800}
+.rtRest{font-size:10.5px;color:var(--dim);font-weight:700;margin-top:5px;line-height:1.5;word-break:keep-all}
+.rtRest b{color:var(--ink)}
+
+/* ===== 🎫 QR 지갑 ===== */
+.qrTop{
+  flex:0 0 auto;display:flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:10px;
+  border:1.5px solid rgba(90,70,50,.18);background:rgba(255,255,255,.55);box-shadow:var(--shadow);
+  font:inherit;font-size:11.5px;font-weight:800;color:#5b5045;cursor:pointer;letter-spacing:.01em;
+}
+.qrTop .em{font-size:13px;line-height:1}
+.qrTop .ct{font-size:9.5px;font-weight:800;background:var(--accent);color:#fff;border-radius:999px;padding:1px 5px;min-width:15px;text-align:center;font-variant-numeric:tabular-nums}
+.qrTop .ct.zero{background:rgba(90,70,50,.26)}
+.qrTop:active{transform:scale(.97)}
+@media (prefers-color-scheme: dark){
+  .qrTop{border-color:#45505f;background:rgba(255,255,255,.08);color:#cbbfb2}
+  .qrTop .ct.zero{background:rgba(255,255,255,.2)}
+}
+.qrChip{
+  display:inline-flex;align-items:center;gap:4px;margin-top:7px;font:inherit;font-size:11.5px;font-weight:800;line-height:1.2;
+  padding:7px 11px;border-radius:999px;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer;
+}
+.qrChip:active{transform:scale(.98)}
+.qrPriv{
+  display:flex;gap:6px;align-items:flex-start;font-size:10.5px;line-height:1.55;font-weight:700;color:var(--dim);
+  background:var(--raise);border-radius:10px;padding:8px 10px;margin:0 0 12px;
+}
+.qrPriv b{color:var(--ink)}
+.qrSlot{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;padding:10px 11px;margin:0 0 9px}
+.qrSlot.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.qrSlotHd{display:flex;align-items:flex-start;gap:7px}
+.qrSlotHd .em{font-size:16px;line-height:1.3}
+.qrSlotHd .nm{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.4;letter-spacing:-.01em}
+.qrSlotHd .nm small{display:block;font-size:10.5px;font-weight:700;color:var(--dim);margin-top:2px;line-height:1.45}
+.qrCnt{flex:0 0 auto;font-size:9.5px;font-weight:800;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-variant-numeric:tabular-nums}
+.qrCnt.ok{color:var(--ok);border-color:rgba(28,138,95,.35);background:rgba(28,138,95,.08)}
+.qrThumbs{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.qrThumb{width:66px;height:66px;padding:0;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;overflow:hidden;flex:0 0 auto}
+.qrThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.qrAdd{
+  display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:9px;min-height:40px;
+  font:inherit;font-size:12px;font-weight:800;border-radius:10px;cursor:pointer;
+  border:1.5px dashed rgba(224,90,52,.5);background:var(--accent-soft);color:var(--accent);
+}
+.qrAdd:active{transform:scale(.99)}
+.qrNew{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.qrNew .lbl{display:block;font-size:11px;font-weight:800;color:var(--dim);margin:0 0 6px 1px}
+.qrNewRow{display:flex;gap:7px}
+.qrNewRow input{
+  flex:1;min-width:0;font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:var(--raise);
+  border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;
+}
+.qrNewRow input:focus{outline:none;border-color:var(--accent)}
+.qrNewRow button{
+  flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;padding:0 16px;border-radius:11px;cursor:pointer;
+  border:1.5px solid var(--accent);background:var(--accent);color:#fff;
+}
+.qrDelSlot{margin-top:7px;font:inherit;font-size:10.5px;font-weight:800;color:var(--dim);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+.qrBig{
+  width:100%;font:inherit;font-size:13px;font-weight:800;padding:13px;border-radius:11px;cursor:pointer;
+  border:0;background:var(--accent);color:#fff;margin-top:2px;
+}
+.qrBig:active{transform:scale(.99)}
+
+/* ===== QR 크게 보기 (게이트용) ===== */
+.qrView{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#07080a}
+.qrView.on{display:flex}
+.qrVBar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;color:#f2f5f9}
+.qrVBar .nm{flex:1;min-width:0;font-size:12.5px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrVBar .ct{flex:0 0 auto;font-size:11px;font-weight:800;color:#aab4c2;font-variant-numeric:tabular-nums}
+.qrVBar button{
+  flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid #333c49;background:#141a22;
+  color:#e8eef6;font-size:15px;font-weight:800;cursor:pointer;line-height:1;padding:0;
+}
+.qrVStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 10px;overflow:auto}
+.qrVCard{background:#fff;border-radius:12px;padding:8px;max-width:100%;max-height:100%;display:flex;align-items:center;justify-content:center}
+.qrVCard img{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+.qrVStage.fill{align-items:flex-start;justify-content:flex-start}
+.qrVStage.fill .qrVCard{width:100%;max-height:none;padding:6px}
+.qrVStage.fill .qrVCard img{width:100%;max-height:none;height:auto}
+.qrVHint{flex:0 0 auto;font-size:10.5px;color:#8f9aa9;font-weight:700;text-align:center;padding:2px 14px 6px;line-height:1.45}
+.qrVFoot{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:7px;
+  padding:0 12px calc(12px + var(--safe));
+}
+.qrVFoot button{
+  grid-column:span 2;min-height:46px;font:inherit;font-size:12.5px;font-weight:800;border-radius:12px;cursor:pointer;
+  border:1px solid #333c49;background:#141a22;color:#e8eef6;padding:0 4px;
+}
+.qrVFoot button.wide{grid-column:span 3}
+.qrVFoot button.del{color:#ff9a86;border-color:#5a2e26}
+.qrVFoot button:disabled{opacity:.32}
+.qrVFoot button:active:not(:disabled){transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -426,6 +537,9 @@ body.sheetOpen{overflow:hidden}
     </div>
     <div class="whoRow">
       <p class="who" id="barWho">🐙 다코짱과 함께 — 탭만 누르면 지도까지 열려요</p>
+      <button class="qrTop" id="qrTop" type="button" aria-label="QR 지갑 열기">
+        <span class="em">🎫</span><span>QR</span><span class="ct zero" id="qrTopCt">0</span>
+      </button>
       <div class="langSw" id="langSw" role="group" aria-label="언어 전환">
         <button type="button" data-lang="ko" class="on" aria-pressed="true">한</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -448,6 +562,22 @@ body.sheetOpen{overflow:hidden}
     <div class="sheetHead" id="sheetHead"></div>
     <div class="sheetBody" id="sheetBody"></div>
   </div>
+</div>
+
+<div class="sheetWrap" id="qrWrap" aria-hidden="true">
+  <div class="sheetBg" data-qrclose="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="sheetGrab"></div>
+    <div class="sheetHead" id="qrHead"></div>
+    <div class="sheetBody" id="qrBody"></div>
+  </div>
+</div>
+
+<div class="qrView" id="qrView" aria-hidden="true">
+  <div class="qrVBar" id="qrVBar"></div>
+  <div class="qrVStage" id="qrVStage"><div class="qrVCard" id="qrVCard"></div></div>
+  <div class="qrVHint" id="qrVHint"></div>
+  <div class="qrVFoot" id="qrVFoot"></div>
 </div>
 
 <script>
@@ -583,7 +713,37 @@ body.sheetOpen{overflow:hidden}
     usjNote:   S('단계를 누르면 대기 팁과 <b>일정 카드로 가는 버튼</b>이 열려요.', 'Tap a step for the wait tip and a <b>button to its itinerary card</b>.'),
     usjCard:   S('일정 카드', 'Itinerary card'),
     usjMapBtn: S('지도', 'Map'),
-    fabHint:   S('여기 눌러요 · 길라잡이', 'Tap here · guide')
+    fabHint:   S('여기 눌러요 · 길라잡이', 'Tap here · guide'),
+
+    /* QR 지갑 */
+    qrTitle:  S('🎫 내 QR 지갑', '🎫 My QR wallet'),
+    qrSub:    function(n){ return S('이 폰에만 저장 · ' + n + '장 등록', 'On this phone only · ' + n + (n === 1 ? ' code' : ' codes')); },
+    qrPriv:   S('사진은 <b>이 기기 브라우저에만</b> 저장돼요. 서버로 보내지지 않고 공개 페이지에도 올라가지 않아요.',
+                'Photos are kept <b>in this browser on this device only</b>. Nothing goes to a server or onto the public page.'),
+    qrAddPhoto: S('사진·캡처 등록', 'Add photo / screenshot'),
+    qrOpen:   S('크게 보기', 'Open larger'),
+    qrNewLbl: S('+ 새 QR 추가', '+ Add your own QR'),
+    qrNewPh:  S('예: 도톤보리 쿠폰', 'e.g. Dotonbori coupon'),
+    qrNewBtn: S('추가', 'Add'),
+    qrOpenBtn: function(n){ return S('QR 지갑 열기 · ' + n + '장', 'Open QR wallet · ' + n); },
+    qrCardDesc: S('탑승권·입장권·바우처 사진을 한곳에. 게이트에서 바로 크게 띄워 보여줘요. 이 폰에만 저장되고 밖으로 나가지 않아요.',
+                  'Boarding passes, tickets and vouchers in one place, shown full screen at the gate. Kept on this phone only.'),
+    qrChip:   function(nm, n){ return S('🎫 ' + nm + ' QR' + (n ? ' · ' + n : ''), '🎫 ' + (n ? n + ' ' : '') + nm); },
+    qrNoStore: S('이 브라우저에서는 저장이 안 돼요 — 앱을 닫으면 사진이 사라져요',
+                 'Saving is unavailable in this browser — the photos disappear when you close the app'),
+    qrDelAsk: S('이 QR 사진을 지울까요?', 'Delete this QR photo?'),
+    qrSlotDelAsk: S('이 QR 칸을 지울까요? 등록한 사진도 함께 지워져요', 'Delete this QR slot and its photos?'),
+    qrVHint:  S('폰 밝기를 최대로 올리고 직원 스캐너에 비춰 주세요', 'Turn the brightness up and hold it to the scanner'),
+    qrFit:    S('화면 맞춤', 'Fit screen'),
+    qrFill:   S('원본 크기', 'Full width'),
+    qrDel:    S('삭제', 'Delete'),
+    qrReplace: S('교체', 'Replace'),
+    qrPrev:   S('이전', 'Previous'),
+    qrNext:   S('다음', 'Next'),
+    qrShot:   S('매장·게이트에서 이 화면을 그대로 보여주면 돼요', 'Show this screen as it is at the gate'),
+
+    /* 화장실·휴식 */
+    restTitle: S('🚻 화장실 · ☕ 휴식', '🚻 Restroom · ☕ Break')
   };
 
   /* ---------- 저장소 (localStorage 예외 안전 처리) ---------- */
@@ -677,6 +837,7 @@ body.sheetOpen{overflow:hidden}
     items:[
       {t:'10:00', ic:'✈️', tt:S('인천공항 제2터미널 · 체크인','Incheon Airport Terminal 2 · check-in'),
        sub:S('여권 3개 · 12:00 진에어 출발','3 passports · Jin Air departs 12:00'),
+       qr:'jinair',
        memo:S('제네시스 차량은 <b>09:00 인계</b>, 12/29 20:30에 같은 곳에서 받아요. 알림톡의 터미널이 <b>제2터미널</b>인지 한 번 더 확인 — 화면에 1터미널로 보였던 적이 있어요.',
               'The Genesis car is <b>handed over at 09:00</b> and picked up at the same place on 12/29 at 20:30. Double-check that the Alimtalk message says <b>Terminal 2</b> — it once showed Terminal 1.'),
        map:{q:S('인천공항 제2여객터미널','Incheon Airport Terminal 2')}},
@@ -684,6 +845,11 @@ body.sheetOpen{overflow:hidden}
        sub:S('입국심사 → 수하물 → 세관 약 40분','Immigration → baggage → customs, about 40 min'),
        memo:S('Visit Japan Web QR은 <b>공항 전용 와이파이</b>에서 등록해요. 수하물 찾는 곳에서 큰 캐리어 3개 확인. <b>이코카 3장</b>은 셔틀 타기 전 1층에서 공항역 발권기로(1장 2,000엔 = 보증금 500 + 충전 1,500).',
               'Register the Visit Japan Web QR on the <b>airport Wi-Fi</b>. Count the 3 large suitcases at baggage claim. Get the <b>3 ICOCA cards</b> from the airport-station machines on 1F before the shuttle (¥2,000 each = ¥500 deposit + ¥1,500 credit).'),
+       qr:'innn1',
+       rest:[
+         {i:'🚻', t:S('입국장 1층(도착층) 화장실을 먼저 — 셔틀 50~60분이라 탑승 전에 꼭','Use the 1F arrivals restroom first — the shuttle takes 50–60 min, so go before you board')},
+         {i:'☕', t:S('수하물 찾는 곳 옆 벤치에서 잠깐 앉아 숨 고르기. 도착층은 늘 붐벼요','Sit for a moment on the benches by baggage claim — arrivals is always busy')}
+       ],
        map:{q:P.kix}},
       {t:'14:30', ic:'🚐', tt:S('INNN 카운터 · 숙소 셔틀 탑승','INNN counter · board the hotel shuttle'),
        sub:S('1층 G출구 옆 · 30분 간격 출발','1F beside Exit G · leaves every 30 min'),
@@ -699,6 +865,7 @@ body.sheetOpen{overflow:hidden}
        sub:S('쿠로몬시장 부근 · 니혼바시역 8번 출구 도보 6~8분','Near Kuromon Market · 6–8 min walk from Nihombashi Exit 8'),
        memo:S('사전 체크인 QR로 셀프 체크인. 변기·세면대·욕조가 분리돼 있고 큰 캐리어 3개를 펼 수 있어요.',
               'Self check-in with the pre-registration QR. Toilet, sink and tub are separate, and the 3 large suitcases open up fine.'),
+       qr:'kuro',
        map:{q:P.stay, l:S('숙소 지도','Hotel map')}},
       {t:'17:00', ic:'🚶', tt:S('숙소 → 난바시티 본관','Hotel → Namba City main building'),
        sub:S('도보 13분 · 0.9km','Walk 13 min · 0.9 km'),
@@ -710,6 +877,10 @@ body.sheetOpen{overflow:hidden}
        sub:S('11:00~21:00 · 약 30~40분','11:00–21:00 · 30–40 min'),
        memo:S('<b>GSM OYSTER GREY/OFF-WHITE · 1183C656.020 · 27.5cm · ¥16,500</b>(한국 정가 210,000원). 실물 피팅 후 계산. 결제는 세금 포함, 환급은 공항 세관에서.',
               '<b>GSM OYSTER GREY/OFF-WHITE · 1183C656.020 · 27.5 cm · ¥16,500</b> (₩210,000 retail in Korea). Try them on, then pay. The price includes tax; claim the refund at airport customs.'),
+       rest:[
+         {i:'🚻', t:S('난바시티 B1·B2 에스컬레이터 옆 화장실이 넓고 쾌적해요','The Namba City B1 and B2 restrooms beside the escalators are large and clean')},
+         {i:'☕', t:S('피팅 30~40분 사이에 상가 카페에서 앉아 쉬기 — 아내·딸이 기다리기 좋아요','While you try the shoes on, sit at a mall cafe — a good place for your wife and daughter to wait')}
+       ],
        map:{q:P.nambacity, l:S('매장 지도','Store map')}},
       {t:'17:55', ic:'🚶', tt:S('난바시티 → 도톤보리','Namba City → Dotonbori'),
        sub:S('도보 12분 · 0.8km','Walk 12 min · 0.8 km'),
@@ -726,6 +897,10 @@ body.sheetOpen{overflow:hidden}
        sub:S('도톤보리 1-1-6 · 파란 깃발 · 18:40부터 QR 교환','Dotonbori 1-1-6 · blue flag · QR swap from 18:40'),
        memo:S('웹 예약 고객은 <b>1번 파란 줄</b>. 조이패스 QR 3장을 각자 꺼내 두세요.',
               'Web bookings use the <b>blue line no. 1</b>. Have all 3 Joy Pass QRs open, one per person.'),
+       qr:'joy',
+       rest:[
+         {i:'🚻', t:S('집결 <b>전에</b> 난바 워크·상가 화장실 — 도톤보리 강변 공중화장실과 Grill Wonder 쪽은 붐벼요','Go <b>before</b> the meet-up to the Namba Walk or arcade restrooms — the canal-side public toilet and the one by Grill Wonder are crowded')}
+       ],
        map:{q:P.wonder}},
       {t:'19:00', ic:'🌉', tt:S('도톤보리 유람 20분','Dotonbori river cruise · 20 min'),
        sub:S('19:10 출항 · 19:30 귀항','Sails 19:10 · back 19:30'),
@@ -784,11 +959,18 @@ body.sheetOpen{overflow:hidden}
        sub:S('체류 1시간','1 hour here'),
        memo:S('천 개의 도리이. 안쪽으로 올라갈수록 한산해요 — 사진은 안쪽에서.',
               'Thousands of torii gates. It quiets down the further up you walk — take the photos higher up.'),
+       rest:[
+         {i:'🚻', t:S('입구 대사당 옆 화장실 — <b>오르기 전에</b> 꼭. 올라가면 화장실이 거의 없어요','Restroom beside the shrine office at the entrance — go <b>before</b> you climb; there is almost none up the hill')}
+       ],
        map:{q:P.fushimi}},
       {t:S('오전','AM'), ic:'🛕', tt:S('청수사 · 산넨자카 (자유 점심)','Kiyomizu-dera · Sannenzaka (free lunch)'),
        sub:S('체류 2시간','2 hours here'),
        memo:S('점심은 <b>규카츠 카츠규 청수 오조사카점</b>(1인 1,500~2,000엔) 11:15 입장 권장 — 일요일 웨이팅이 길어요. 밀리면 세이슈안·오토와 사로.',
               'For lunch, <b>Gyukatsu Katsugyu Kiyomizu Gojozaka</b> (¥1,500–2,000 each) — go in at 11:15, Sunday waits are long. If it is packed: Seishu-an or Otowa-saro.'),
+       rest:[
+         {i:'🚻', t:S('인왕문 근처와 주차장 쪽 화장실 — 산넨자카는 골목이라 화장실이 드물어요','Restrooms near the Nio-mon gate and over by the car park — Sannenzaka is a lane with few toilets')},
+         {i:'☕', t:S('점심 뒤 찻집에서 15분 앉아 쉬기 — 오후 일정이 길어요','Sit 15 min in a teahouse after lunch — the afternoon is long')}
+       ],
        map:{q:P.kiyomizu}},
       {t:S('오후','PM'), ic:'🏯', tt:S('금각사 (킨카쿠지)','Kinkaku-ji (Golden Pavilion)'),
        sub:S('체류 50분 · 입장 500엔','50 min here · ¥500 entry'),
@@ -798,6 +980,10 @@ body.sheetOpen{overflow:hidden}
        sub:S('체류 2시간','2 hours here'),
        memo:S('치쿠린 대나무숲 + 도게츠교. 강바람이 차요 — 장갑 챙기기.',
               'Bamboo grove plus Togetsukyo. The riverside wind is cold — bring gloves.'),
+       rest:[
+         {i:'🚻', t:S('아라시야마 랜드마크(대나무숲 입구)와 아라시야마역 화장실','Restrooms at Arashiyama Landmark by the bamboo-grove entrance, and at Arashiyama Station')},
+         {i:'☕', t:S('강변 카페에서 10분 — 바람을 피해 손을 녹여요','Ten minutes at a riverside cafe — out of the wind to warm your hands')}
+       ],
        map:{q:P.arashiyama}},
       {t:'18:00', ic:'🚍', tt:S('니혼바시 복귀 · 츠루동탄 앞 하차','Back at Nihombashi · get off by Tsuru-dontan'),
        sub:S('18:00~18:30 도착','Arrive 18:00–18:30'),
@@ -820,10 +1006,17 @@ body.sheetOpen{overflow:hidden}
        sub:S('10:00~20:00 · 20:00 마감','10:00–20:00 · closes 20:00'),
        memo:S('포터는 1층 INTERNATIONAL GATE. 오니츠카는 1일차 난바시티에서 이미 샀으니 여기선 NIPPON MADE 구경만. <b>19:30에는 계산 줄</b>.',
               'Porter is 1F INTERNATIONAL GATE. You already bought Onitsuka at Namba City on Day 1, so just look at NIPPON MADE here. <b>Join the checkout line by 19:30.</b>'),
+       rest:[
+         {i:'🚻', t:S('백화점 화장실이 가장 쾌적해요 — <b>파르코 6F</b>','Department-store restrooms are the cleanest — <b>Parco 6F</b>')},
+         {i:'☕', t:S('6F 카페·벤치에서 10분 쉬고 19:20 다이마루로','Rest 10 min at a 6F cafe or bench, then Daimaru at 19:20')}
+       ],
        map:{q:P.parco}},
       {t:'19:20', ic:'🎒', tt:S('몽벨 · 다이마루 신사이바시 남관 6F','Montbell · Daimaru Shinsaibashi South Bldg 6F'),
        sub:S('파르코 바로 옆 도보 1분 · 20:00 마감','1 min walk, right by Parco · closes 20:00'),
        memo:S('19:40에는 계산을 시작해요.','Start paying by 19:40.'),
+       rest:[
+         {i:'🚻', t:S('다이마루 <b>6F</b> 화장실 — 몽벨과 같은 층이라 바로 쓸 수 있어요','Daimaru <b>6F</b> restrooms — the same floor as Montbell')}
+       ],
        map:{q:'大丸心斎橋店'}},
       {t:'20:10', ic:'🍜', tt:S('도톤보리 이마이 본점','Imai main shop · Dotonbori'),
        sub:S('도보 9분 · 0.6km · 11:30~21:30','Walk 9 min · 0.6 km · 11:30–21:30'),
@@ -877,33 +1070,63 @@ body.sheetOpen{overflow:hidden}
        sub:S('08:25 입장 · 공식 08:30 개장','In at 08:25 · official opening 08:30'),
        memo:S('연말엔 조기 개장해요. <b>캔·유리병·외부 음식 반입 금지</b>, 가방은 작은 것으로. 입장권 QR 3장은 게이트 리더기에 직접.',
               'It opens early at year-end. <b>No cans, glass bottles or outside food</b>; keep the bag small. Scan the 3 ticket QRs on the gate reader yourself.'),
+       qr:'usj1',
+       rest:[
+         {i:'🚻', t:S('게이트 <b>우측</b> 화장실 — 가방검사 줄을 서기 <b>전에</b>','The restroom on the <b>right</b> of the gate — go <b>before</b> joining the bag-check line')}
+       ],
        map:{q:P.usj}},
       {t:'08:30', ic:'🪄', tt:S('해리포터 · 포비든 저니','Harry Potter · Forbidden Journey'),
        sub:S('개장 직후 35분 · 싱글라이더면 더 빨라요','35 min right after opening · faster as a single rider'),
+       rest:[
+         {i:'🚻', t:S('호그스미드 입구 화장실 — 포비든 저니 대기 줄에 서기 전에','Restroom at the Hogsmeade entrance — before you join the Forbidden Journey queue')}
+       ],
        memo:S('스릴을 좋아하면 할리우드 드림도 바로 옆이에요.','If you like thrills, Hollywood Dream is right next door.')},
       {t:'09:30', ic:'🦈', tt:S('아미티 빌리지 · 죠스','Amity Village · Jaws'),
        sub:S('09~11시 70분대 · 싱글 5~15분','70 min between 09:00 and 11:00 · single rider 5–15 min'),
+       rest:[
+         {i:'🚻', t:S('죠스 옆 화장실, 아미티 랜딩 레스토랑 안에도 있어요','Restroom beside Jaws, and another inside Amity Landing Restaurant')}
+       ],
        memo:S('물이 튀는 어트랙션이라 추운 날엔 짧게 타고 싶으면 싱글라이더 줄을 쓰세요.',
               'It splashes, so on a cold day use the single-rider line for a short ride.')},
       {t:'11:00', ic:'🍔', tt:S('이른 점심 · 아미티 랜딩 레스토랑','Early lunch · Amity Landing Restaurant'),
        sub:S('약 45분','about 45 min'),
+       rest:[
+         {i:'🚻', t:S('레스토랑 안 화장실 — 점심 전에 정리하고 들어가요','Restroom inside the restaurant — go before you sit down')},
+         {i:'☕', t:S('45분 앉아서 쉬는 시간 — USJ에서 유일하게 오래 앉는 자리예요','45 min seated — the one long sit-down of the day at USJ')}
+       ],
        memo:S('12시 피크를 피해 11:00 입장. 11:50엔 일어나 12:45 닌텐도 존 입구로.',
               'Go in at 11:00 to beat the noon rush. Leave at 11:50 for the Nintendo World entrance at 12:45.')},
       {t:'12:45', ic:'🍄', tt:S('닌텐도 존 입구 대기','Wait at the Nintendo World entrance'),
        sub:S('13:00 확약권 3장 제시','Show the 3 timed-entry tickets at 13:00'),
+       qr:'usjnin',
+       rest:[
+         {i:'🚻', t:S('토관(파이프) 입장 직전 화장실 — 내부 1UP 팩토리 옆에도 있지만 피크엔 붐벼요','Restroom just before the pipe entrance — there is one by 1UP Factory inside, but it is crowded at peak')}
+       ],
        memo:S('확약권은 <b>입장만</b> 보장해요(익스프레스 아님). 재입장 불가라 화장실은 미리.',
               'The timed ticket guarantees <b>entry only</b> (it is not Express). No re-entry, so use the restroom first.')},
       {t:'13:00', ic:'🏎️', tt:S('슈퍼 닌텐도 월드','Super Nintendo World'),
        sub:S('15:30 퇴장','Leave 15:30'),
        memo:S('마리오 카트(싱글 60~70분) 하나로 압축. <b>동키콩 트램카는 200분대 — 제외</b>. 파워업 밴드 없으면 미니게임 제한.',
               'Do Mario Kart only (single rider 60–70 min). <b>Donkey Kong is 200+ min — skip it.</b> Without a Power-Up Band the mini-games are limited.'),
+       rest:[
+         {i:'🚻', t:S('1UP 팩토리 옆 화장실 — 피크엔 붐비니 토관 입구에서 미리 다녀와요','Restroom by 1UP Factory — crowded at peak, so go at the pipe entrance first')},
+         {i:'☕', t:S('15:10 요시 스낵 아일랜드에서 간식으로 10분 앉아 쉬기','A 10-min sit with a snack at Yoshi’s Snack Island at 15:10')}
+       ],
        map:{q:P.nin}},
       {t:'15:10', ic:'🍳', tt:S('요시 스낵 아일랜드 · 푸드 바우처','Yoshi’s Snack Island · food voucher'),
        sub:S('20:00 마감 · 나오기 전에','closes 20:00 · use it before leaving'),
+       qr:'yoshi',
+       rest:[
+         {i:'☕', t:S('바우처 간식으로 10분 앉아 쉬기 — 닌텐도 월드 안 마지막 휴식','A 10-min sit with the voucher snack — your last break inside Nintendo World')}
+       ],
        memo:S('<b>키노피오 카페가 아니에요.</b> 닌텐도 월드를 나가면 다시 못 들어오니 나오기 직전에 꼭 쓰세요.',
               '<b>This is not Kinopio’s Cafe.</b> Once you leave Nintendo World you cannot go back, so use it just before you go.')},
       {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹','Minion Park · Minion Mayhem'),
        sub:S('60~80분 → 싱글 30~45분','60–80 min → single rider 30–45 min'),
+       rest:[
+         {i:'🚻', t:S('미니언 파크 입구 화장실','Restroom at the Minion Park entrance')},
+         {i:'☕', t:S('파크 안 벤치 휴식존에서 잠깐 — 17:00 퇴장 전 마지막 휴식','A short break on the benches inside the park — the last rest before the 17:00 exit')}
+       ],
        memo:S('셋이 함께면 60~80분 — 16:00까지 줄을 서야 17:00 퇴장에 맞아요.',
               'Together it is 60–80 min — get in line by 16:00 to leave by 17:00.')},
       {t:'17:00', ic:'🚇', tt:S('USJ → 소라니와 온천 (벤텐초역)','USJ → Solaniwa Onsen (Bentencho Station)'),
@@ -920,6 +1143,11 @@ body.sheetOpen{overflow:hidden}
        sub:S('벤텐초역 직결 · 프런트에서 조이패스 QR 3장 교환','Direct from Bentencho Station · swap the 3 Joy Pass QRs at the front desk'),
        memo:S('입욕세 <b>150엔/인 · 3인 450엔</b>은 유인 계산대에서 트래블월렛 실물카드로. 수건·유카타 포함, 암반욕은 19:00까지 별도. 타투 있으면 입장 불가. 입장 마감 22:00.',
               'The <b>¥150 bath tax each · ¥450 for three</b> is paid at the staffed counter with the physical Travel Wallet card. Towels and yukata included; the rock bath is a separate charge until 19:00. No entry with tattoos. Last entry 22:00.'),
+       qr:'joy',
+       rest:[
+         {i:'🚻', t:S('2F 탈의실·로비 화장실 — 목욕 전후로 여기','2F changing room and lobby restrooms — before and after the bath')},
+         {i:'☕', t:S('정원 족욕에서 15분 — 저녁 전에 다리 풀기','15 min at the garden foot bath — legs before dinner')}
+       ],
        map:{q:P.soraniwa}},
       {t:'19:10', ic:'🍱', tt:S('관내 저녁 · 구이다오레 요코초','Dinner inside · Guida Ore Yokocho'),
        sub:S('주문 마감 21:30 · 별도 결제','last order 21:30 · paid separately'),
@@ -976,6 +1204,11 @@ body.sheetOpen{overflow:hidden}
        ], dir:{o:P.stay, d:P.sky, l:S('숙소에서 지하철 길찾기','Metro directions from the hotel')}}},
       {t:'09:20', ic:'🗼', tt:S('우메다 스카이빌딩 · 39층 티켓 카운터','Umeda Sky Building · 39F ticket counter'),
        sub:S('조이패스 QR 교환 · 17시까지 무료 · 재입장 불가','swap the Joy Pass QR · free until 17:00 · no re-entry'),
+       qr:'joy',
+       rest:[
+         {i:'🚻', t:S('스카이빌딩 <b>39F</b>와 <b>B1</b> 화장실','Restrooms on <b>39F</b> and <b>B1</b> of the Sky Building')},
+         {i:'☕', t:S('39F 카페에서 10분 — 10:00 링크스로 내려가요','Ten minutes at the 39F cafe before heading down to Links at 10:00')}
+       ],
        memo:S('QR은 각자 1장. 40층·옥상 링 전망대까지 올라가요.',
               'One QR each. It takes you up to 40F and the rooftop ring deck.'),
        map:{q:P.sky}},
@@ -987,6 +1220,10 @@ body.sheetOpen{overflow:hidden}
        sub:S('09:30 오픈 · 스카이빌딩 도보 9분','opens 09:30 · 9 min walk from the Sky Building'),
        memo:S('유니클로 1~2층(10:00~21:00). <b>요도바시 시중 리펀드 카운터</b>에서 현금 환급 정리 가능(카드 등록 필요). 11:05까지.',
               'Uniqlo on 1–2F (10:00–21:00). The <b>Yodobashi instant-refund counter</b> can pay the refund in cash (card registration needed). Done by 11:05.'),
+       rest:[
+         {i:'🚻', t:S('링크스 우메다 <b>각 층</b> 화장실 — 유니클로 층에도 있어요','Restrooms on <b>every floor</b> of Links Umeda, including the Uniqlo floor')},
+         {i:'☕', t:S('각 층 카페에서 10분 쉬고 11:05 마무리','Ten minutes at a cafe on any floor, then wrap up by 11:05')}
+       ],
        map:{q:P.links}},
       {t:'11:20', ic:'🚇', tt:S('우메다 → 기타하마역','Umeda → Kitahama Station'),
        sub:S('13분 · 190엔','13 min · ¥190'),
@@ -1014,6 +1251,7 @@ body.sheetOpen{overflow:hidden}
               'In front of the hotel by 12:50. The pickup car meets you at the door.')},
       {t:'13:00', ic:'🚐', tt:S('INNN 샌딩 픽업 · 숙소 앞','INNN departure pickup · hotel front'),
        sub:S('13:00~13:15 · 간사이 T1 14:20 전후','13:00–13:15 · Kansai T1 around 14:20'),
+       qr:'innn2',
        leg:{kind:S('셔틀','Shuttle'), sum:S('약 60~70분','about 60–70 min'), steps:[
          {m:'bus', b:S('숙소 앞 승차','Board at the hotel front'), s:S('카톡 <em>innntravel</em>로 받은 탑승 QR 제시 (출발 24시간 전 발송)',
                                                                     'Show the boarding QR from KakaoTalk <em>innntravel</em> (sent 24 h before departure)')},
@@ -1026,6 +1264,10 @@ body.sheetOpen{overflow:hidden}
        map:{q:P.kix}},
       {t:'15:00', ic:'🎫', tt:S('체크인 · 수하물 위탁','Check-in · bag drop'),
        sub:S('진에어 LJ356','Jin Air LJ356'),
+       qr:'jinair',
+       rest:[
+         {i:'🚻', t:S('출국장 안팎 화장실 — 4층 키오스크 면세 수속을 마친 뒤, 탑승 전에','Restrooms inside and outside departures — after the 4F tax-free kiosk, before boarding')}
+       ],
        memo:S('여권·탑승권 확인 후 위탁. 세관 확인을 받았으면 위탁해도 되지만, <b>액체류는 위탁 가방</b>에, 귀중품·전자제품은 <b>기내 가방</b>에.',
               'Check passports and boarding passes, then drop the bags. With the customs check done you can drop freely — but <b>liquids go in the checked bag</b> and valuables or electronics in the <b>carry-on</b>.')},
       {t:'17:35', ic:'✈️', tt:S('간사이 출발 → 인천 19:45','Kansai departure → Incheon 19:45'),
@@ -1074,6 +1316,7 @@ body.sheetOpen{overflow:hidden}
       {id:'c7', t:S('겐야 12월 휴무표 확인','Check Genya’s December closures'), d:S('인스타 @tonkatsu_genya — 화요일 휴무 이력','Instagram @tonkatsu_genya — has closed on Tuesdays')},
       {id:'c8', t:S('USJ QR 4종 이름 붙여 구분','Label the four USJ QRs'), d:S('입장권 · 닌텐도 확약권 · 조이패스 · 요시 바우처','ticket · Nintendo timed entry · Joy Pass · Yoshi voucher')},
       {id:'c9', t:S('조이패스 QR 3장 각자 1장','One Joy Pass QR each (3 total)'), d:S('캡처 말고 원본, 화면 밝기 최대로','the original, not a screenshot; screen at full brightness')},
+      {id:'c15', t:S('QR 지갑에 탑승권·입장권 넣기','Load the passes into the QR wallet'), d:S('헤더 🎫 QR 버튼 · 이 폰에만 저장되고 밖으로 안 나가요','header 🎫 QR button · saved on this phone only')},
       {id:'c10', t:S('여권 3개 원본','3 original passports'), d:S('면세·환급·이코카 모두 필요','needed for tax-free, refunds and ICOCA')},
       {id:'c11', t:S('이코카 3장 (1인 3,500엔 충전)','3 ICOCA cards (¥3,500 credit each)'), d:S('간사이공항역 발권기 2,000엔(보증금 500 + 충전 1,500) · 셔틀 타기 전에','¥2,000 at the Kansai Airport station machines (¥500 deposit + ¥1,500 credit) · before the shuttle')},
       {id:'c12', t:S('트래블월렛 실물카드','Physical Travel Wallet card'), d:S('온천 입욕세·오프라인 결제용','for the onsen bath tax and offline payments')},
@@ -1090,6 +1333,26 @@ body.sheetOpen{overflow:hidden}
       {id:'c26', t:S('세관 키오스크는 위탁 전 (4층)','Customs kiosk before bag drop (4F)'), d:S('확인 못 받으면 환급 0원','no check, no refund')},
       {id:'c27', t:S('방 나올 때 충전기·카메라 확인','Check for chargers and camera on the way out'), d:S('4일차 08:30 체크아웃','Day 4, checkout 08:30')}
     ]}
+  ];
+
+  /* ---------- 🎫 QR 지갑 슬롯 (사용 순서대로) ---------- */
+  var QSLOT = [
+    {id:'jinair', ic:'✈️', n:S('진에어 항공권 · 탑승권','Jin Air flight · boarding pass'), s:S('탑승권','Boarding pass'),
+     w:S('1일차 12:00 인천 → 4일차 17:35 간사이','Day 1 12:00 Incheon → Day 4 17:35 Kansai')},
+    {id:'innn1', ic:'🚐', n:S('INNN 입국 픽업 셔틀','INNN arrival shuttle'), s:S('픽업 셔틀','Pickup shuttle'),
+     w:S('1일차 · 간사이 T1 1층 G출구 앞 카운터','Day 1 · counter by Exit G, Kansai T1 1F')},
+    {id:'kuro', ic:'🏠', n:S('쿠로몬 4호점 사전 체크인','Kuromon #4 pre check-in'), s:S('사전 체크인','Check-in'),
+     w:S('1일차 15:50 · 숙소 셀프 체크인','Day 1 15:50 · self check-in at the hotel')},
+    {id:'joy', ic:'🚤', n:S('원더크루즈 · 조이패스','Wonder Cruise · Joy Pass'), s:S('조이패스','Joy Pass'),
+     w:S('1일차 배 · 3일차 온천 · 4일차 스카이빌딩 (3인 3장)','Day 1 boat · Day 3 onsen · Day 4 Sky Building (3 passes)')},
+    {id:'usj1', ic:'🎢', n:S('USJ 1일권 입장권','USJ 1-day ticket'), s:S('입장권','USJ ticket'),
+     w:S('3일차 08:00 게이트 (3인 3장)','Day 3 08:00 gate (3 tickets)')},
+    {id:'usjnin', ic:'🍄', n:S('슈퍼 닌텐도 월드 확약권','Super Nintendo World timed entry'), s:S('닌텐도 확약권','Nintendo entry'),
+     w:S('3일차 13:00 입장','Day 3 13:00 entry')},
+    {id:'yoshi', ic:'🦖', n:S('요시 스낵 아일랜드 바우처','Yoshi’s Snack Island voucher'), s:S('요시 바우처','Yoshi voucher'),
+     w:S('3일차 15:10 · 닌텐도 월드 퇴장 전!','Day 3 15:10 · before leaving Nintendo World!')},
+    {id:'innn2', ic:'🚌', n:S('INNN 귀국 샌딩','INNN departure shuttle'), s:S('귀국 셔틀','Shuttle home'),
+     w:S('4일차 13:00 숙소 앞 · 카톡 QR','Day 4 13:00 hotel front · KakaoTalk QR')}
   ];
 
   /* ================= 다코짱 스마트 길라잡이 ================= */
@@ -1199,36 +1462,48 @@ body.sheetOpen{overflow:hidden}
     {t:'08:00', ic:'🎟️', tt:S('메인 게이트 · 가방 검사', 'Main gate · bag check'),
      mt:S('검사 15~25분 · 08:25 입장, 공식 개장 08:30', 'check 15–25 min · in at 08:25, official opening 08:30'),
      tip:S('캔·유리병·외부 음식은 반입 금지예요. 가방은 작은 것으로, 입장권 QR 3장은 게이트 리더기에 직접 대세요.', 'No cans, glass or outside food. Keep the bag small and scan the 3 ticket QRs yourself at the gate reader.'),
+     rest:[{i:'🚻', t:S('게이트 <b>우측</b> 화장실 — 가방검사 줄을 서기 전에','Restroom on the <b>right</b> of the gate — before the bag-check line')}],
      target:'USJ 게이트 도착 · 가방 검사', map:P.usj},
     {t:'08:30', ic:'🪄', tt:S('해리포터 · 포비든 저니', 'Harry Potter · Forbidden Journey'),
      mt:S('오픈런 직행 · 대기 35분', 'straight from opening · 35 min wait'),
      tip:S('개장 직후가 가장 짧아요. 여기서 늘어지면 하루가 밀리니 먼저 타고 나와서 사진을 찍으세요.', 'Right after opening is the shortest. If you linger the day slips — ride first, photos after.'),
+     rest:[{i:'🚻', t:S('호그스미드 입구 화장실 — 포비든 저니 줄 서기 전에','Restroom at the Hogsmeade entrance — before the Forbidden Journey queue')}],
      target:'해리포터 · 포비든 저니'},
     {t:'09:30', ic:'🦈', tt:S('죠스 · 아미티 빌리지', 'Jaws · Amity Village'),
      mt:S('해리포터 바로 옆 · 70분대, 싱글 5~15분', 'right next to Harry Potter · ~70 min, single rider 5–15 min'),
      tip:S('물이 튀어요. 추운 날엔 셋이 같이 타기보다 싱글라이더 줄이 훨씬 빨라요.', 'It splashes. On a cold day the single-rider line is far quicker than riding all three together.'),
+     rest:[{i:'🚻', t:S('죠스 옆 화장실 · 아미티 랜딩 레스토랑 안에도 있어요','Restroom beside Jaws, and inside Amity Landing Restaurant')}],
      target:'아미티 빌리지 · 죠스'},
     {t:'11:00', ic:'🍔', tt:S('점심 · 아미티 랜딩 레스토랑', 'Lunch · Amity Landing Restaurant'),
      mt:S('약 45분 · 12시 피크 피하기', 'about 45 min · beat the noon rush'),
      tip:S('11:00에 들어가 11:50에 일어나면 12:45 닌텐도 존 입구에 여유 있게 닿아요.', 'In at 11:00 and up by 11:50 puts you at the Nintendo World entrance comfortably by 12:45.'),
+     rest:[{i:'🚻', t:S('레스토랑 안 화장실 — 앉기 전에','Restroom inside the restaurant — before you sit')},
+           {i:'☕', t:S('45분 앉아 쉬는 자리 — 오늘 유일하게 오래 앉아요','45 min seated — the only long sit-down today')}],
      target:'이른 점심 · 아미티 랜딩 레스토랑'},
     {t:'12:45', ic:'🍄', tt:S('닌텐도 존 입구 대기', 'Wait at the Nintendo World entrance'),
      mt:S('13:00 확약권 3장 제시', 'show the 3 timed-entry tickets at 13:00'),
      tip:S('확약권은 <b>입장만</b> 보장해요(익스프레스 아님). 나오면 재입장 불가라 화장실은 미리 다녀오세요.', 'The timed ticket guarantees <b>entry only</b> (not Express). No re-entry, so use the restroom before you go in.'),
+     rest:[{i:'🚻', t:S('토관 입장 직전 화장실 — 나오면 재입장 불가예요','Restroom just before the pipe entrance — no re-entry once you are out')}],
      target:'닌텐도 존 입구 대기'},
     {t:'13:00', ic:'🏎️', tt:S('슈퍼 닌텐도 월드 → 마리오 카트', 'Super Nintendo World → Mario Kart'),
      mt:S('마리오 카트 싱글 60~70분 · 동키콩 200분대는 제외', 'Mario Kart single rider 60–70 min · skip Donkey Kong at 200+'),
      tip:S('<b>나가기 전에 요시 스낵 아일랜드에서 푸드 바우처를 꼭 쓰세요(15:10).</b> 키노피오 카페가 아니고 20:00 마감이에요. 닌텐도 월드는 재입장이 안 돼서 나온 뒤에는 못 써요.', '<b>Use the food voucher at Yoshi’s Snack Island before you leave (15:10).</b> It is not Kinopio’s Cafe and it closes at 20:00. There is no re-entry, so the voucher is lost once you are out.'),
+     rest:[{i:'🚻', t:S('1UP 팩토리 옆 화장실 — 피크엔 붐벼요','Restroom by 1UP Factory — crowded at peak')},
+           {i:'☕', t:S('15:10 요시 스낵 아일랜드 간식으로 10분','A 10-min snack break at Yoshi’s Snack Island at 15:10')}],
      target:'슈퍼 닌텐도 월드',
      extra:{label:S('★ 요시 바우처 카드', '★ Yoshi voucher card'), target:'요시 스낵 아일랜드 · 푸드 바우처'},
      map:P.nin},
     {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹', 'Minion Park · Minion Mayhem'),
      mt:S('60~80분 · 싱글 30~45분', '60–80 min · single rider 30–45 min'),
      tip:S('<b>16:00까지 줄을 서야</b> 17:00 퇴장에 맞아요. 셋이 함께 타면 60~80분을 잡으세요.', '<b>Be in line by 16:00</b> to leave by 17:00. Allow 60–80 min if all three ride together.'),
+     rest:[{i:'🚻', t:S('미니언 파크 입구 화장실','Restroom at the Minion Park entrance')},
+           {i:'☕', t:S('파크 안 벤치 휴식존 — 17:00 퇴장 전 마지막 휴식','Benches inside the park — the last rest before the 17:00 exit')}],
      target:'미니언 파크 · 미니언 메이헤믹'},
     {t:'17:00', ic:'♨️', tt:S('메인 게이트 퇴장 → 소라니와 온천', 'Leave the main gate → Solaniwa Onsen'),
      mt:S('도보 5분 + 전철 10~15분 · 180엔', '5 min walk + 10–15 min train · ¥180'),
      tip:S('유니버설시티역 → 니시쿠조 → 벤텐초. 벤텐초역 개찰구에서 연결통로로 온천까지 바로 이어져요.', 'Universal City → Nishikujo → Bentencho. From the Bentencho ticket gates a walkway runs straight to the onsen.'),
+     rest:[{i:'🚻', t:S('온천 2F 탈의실·로비 — 목욕 전후로','Onsen 2F changing room and lobby — before and after the bath')},
+           {i:'☕', t:S('정원 족욕에서 15분 — 저녁 전에 다리 풀기','15 min at the garden foot bath — legs before dinner')}],
      target:'USJ → 소라니와 온천 (벤텐초역)', map:P.soraniwa}
   ];
 
@@ -1510,6 +1785,7 @@ body.sheetOpen{overflow:hidden}
            '<div class="tb"><div class="tr"><span class="tm">' + esc(s.t) + '</span>' +
            '<span class="nm">' + (s.ic ? s.ic + ' ' : '') + t(s.tt) + '</span></div>' +
            '<div class="mt">' + t(s.mt) + '</div>' +
+           (s.rest && s.rest.length ? '<div class="rtRest">' + s.rest.map(function(r){ return r.i + ' ' + t(r.t); }).join(' · ') + '</div>' : '') +
            '<div class="more"><p>' + t(s.tip) + '</p><div class="acts">' +
            '<button type="button" class="p" data-usjgo="' + esc(s.target) + '">' + esc(t(UI.usjCard)) + '</button>' +
            (s.extra ? '<button type="button" class="w" data-usjgo="' + esc(s.extra.target) + '">' + esc(t(s.extra.label)) + '</button>' : '') +
@@ -1543,6 +1819,22 @@ body.sheetOpen{overflow:hidden}
     }
     return h + '</div>';
   }
+  function qrCountOf(id){ return (QRD && QRD.bySlot && QRD.bySlot[id]) ? QRD.bySlot[id].length : 0; }
+  function qrChipHtml(slotId){
+    var s = null;
+    for(var i = 0; i < QSLOT.length; i++){ if(QSLOT[i].id === slotId){ s = QSLOT[i]; break; } }
+    if(!s) return '';
+    return '<button class="qrChip" type="button" data-qrgo="' + esc(s.id) + '">' +
+           esc(t(UI.qrChip(t(s.s), qrCountOf(s.id)))) + ' ›</button>';
+  }
+  function restHtml(list){
+    var h = '<details class="restBox"><summary><span>' + esc(t(UI.restTitle)) + '</span>' +
+            '<span class="rc">' + list.length + '</span></summary><div class="restList">';
+    list.forEach(function(r){
+      h += '<div class="restItem"><span class="ri">' + r.i + '</span><div>' + t(r.t) + '</div></div>';
+    });
+    return h + '</div></details>';
+  }
   function cardHtml(it, idx, info){
     var cls = 'card', tag = '';
     if(info && info.nowIdx === idx){ cls += ' is-now'; tag = '<span class="nowTag">' + t(UI.now) + '</span>'; }
@@ -1551,8 +1843,10 @@ body.sheetOpen{overflow:hidden}
             (/^\d{1,2}:\d{2}$/.test(it.t) ? '' : ' sm') + '">' + esc(t(it.t)) + '</div><div class="body">';
     h += '<div class="tt">' + (it.ic ? it.ic + ' ' : '') + t(it.tt) + '</div>';
     if(it.sub) h += '<div class="sub">' + t(it.sub) + '</div>';
+    if(it.qr) h += qrChipHtml(it.qr);
     if(it.leg) h += legHtml(it.leg);
     if(it.memo) h += '<div class="memo">' + t(it.memo) + '</div>';
+    if(it.rest && it.rest.length) h += restHtml(it.rest);
     if(it.map){
       h += '<div class="maps"><a href="' + mapUrl(t(it.map.q)) + '" target="_blank" rel="noopener noreferrer">🗺 ' +
            esc(t(it.map.l) || t(UI.mapOpen)) + '</a></div>';
@@ -1659,6 +1953,8 @@ body.sheetOpen{overflow:hidden}
   /* 준비 */
   function checkView(){
     var h = '<section class="dayHead"><div><h2>' + esc(t(UI.checkTitle)) + '</h2><div class="date">' + esc(t(UI.checkSub)) + '</div></div></section>';
+    h += '<div class="sec"><h3>' + esc(t(UI.qrTitle)) + '</h3><p class="desc">' + esc(t(UI.qrCardDesc)) + '</p>' +
+         '<button class="qrBig" type="button" id="qrPrepBtn" data-qropen="1">' + esc(t(UI.qrOpenBtn(qrCountNum()))) + '</button></div>';
     h += '<div class="sec"><h3>' + esc(t(UI.secProg)) + '</h3><div class="prog"><i id="progBar" style="width:0%"></i></div>' +
          '<div class="progTxt"><span id="progTxt">0 / 0</span><span id="progPct">0%</span></div></div>';
     CHECKS.forEach(function(g){
@@ -1863,6 +2159,7 @@ body.sheetOpen{overflow:hidden}
     build();
     paintShop();
     paintCheck();
+    paintQR();
     var rateIn = document.getElementById('rateIn');
     if(rateIn) rateIn.value = STATE.rate;
     var feeSel = document.getElementById('feeIn');
@@ -1873,6 +2170,8 @@ body.sheetOpen{overflow:hidden}
     show(UIQ.view || initialView(), false);
     dday();
     if(sheetWrap && sheetWrap.classList.contains('on')) paintGuide();
+    if(qrWrap && qrWrap.classList.contains('on')) renderWallet();
+    if(qrView && qrView.classList.contains('on')) paintQrView();
   }
 
   function applyLang(l, opts){
@@ -1905,6 +2204,10 @@ body.sheetOpen{overflow:hidden}
     }
 
     main.addEventListener('click', function(e){
+      var qo = e.target.closest('[data-qropen]');
+      if(qo){ openQR(''); return; }
+      var qg = e.target.closest('[data-qrgo]');
+      if(qg){ openQR(qg.getAttribute('data-qrgo')); return; }
       var navBtn = e.target.closest('[data-v]');
       if(navBtn){ show(navBtn.getAttribute('data-v'), true); return; }
       var shopBtn = e.target.closest('[data-shop]');
@@ -2018,6 +2321,438 @@ body.sheetOpen{overflow:hidden}
     }
   }
 
+  /* ================= 🎫 내 QR 지갑 (이 폰에만 저장) ================= */
+  var QRD = { dbP:null, db:null, bySlot:{}, custom:[], focus:'', noStore:false, ready:false,
+              mem:{items:{}, slots:{}} };
+
+  function qrSlotById(id){
+    var i;
+    for(i = 0; i < QSLOT.length; i++){ if(QSLOT[i].id === id) return QSLOT[i]; }
+    for(i = 0; i < QRD.custom.length; i++){ if(QRD.custom[i].id === id) return QRD.custom[i]; }
+    return null;
+  }
+  function qrAllSlots(){
+    return QSLOT.concat(QRD.custom.map(function(c){
+      return {id:c.id, ic:'🎫', n:c.n, s:c.n, w:'', custom:true};
+    }));
+  }
+  function qrCountNum(){
+    var n = 0, k;
+    for(k in QRD.bySlot){ if(QRD.bySlot.hasOwnProperty(k)) n += QRD.bySlot[k].length; }
+    return n;
+  }
+  function paintQRChips(){
+    Array.prototype.forEach.call(document.querySelectorAll('.qrChip[data-qrgo]'), function(b){
+      var id = b.getAttribute('data-qrgo');
+      var s = qrSlotById(id);
+      if(s) b.textContent = t(UI.qrChip(t(s.s), qrCountOf(id))) + ' ›';
+    });
+  }
+  function paintQR(){
+    var n = qrCountNum();
+    var c = document.getElementById('qrTopCt');
+    if(c){ c.textContent = n; c.classList.toggle('zero', n === 0); }
+    var top = document.getElementById('qrTop');
+    if(top) top.setAttribute('aria-label', t(UI.qrTitle));
+    var b = document.getElementById('qrPrepBtn');
+    if(b) b.textContent = t(UI.qrOpenBtn(n));
+    paintQRChips();
+  }
+
+  /* IndexedDB — 못 쓰는 브라우저면 이번 실행 동안만 메모리에 */
+  function qrDB(){
+    if(QRD.dbP) return QRD.dbP;
+    QRD.dbP = new Promise(function(res){
+      try{
+        if(!window.indexedDB) return res(null);
+        var rq = indexedDB.open('osaka-qr-2026', 1);
+        rq.onupgradeneeded = function(e){
+          var db = e.target.result;
+          try{ if(!db.objectStoreNames.contains('items')) db.createObjectStore('items', {keyPath:'id'}); }catch(x){}
+          try{ if(!db.objectStoreNames.contains('slots')) db.createObjectStore('slots', {keyPath:'id'}); }catch(x){}
+        };
+        rq.onsuccess = function(e){ QRD.db = e.target.result; res(QRD.db); };
+        rq.onerror = function(){ res(null); };
+        rq.onblocked = function(){ res(null); };
+      }catch(e){ res(null); }
+    });
+    return QRD.dbP;
+  }
+  function qrPut(store, val){
+    return qrDB().then(function(db){
+      return new Promise(function(res){
+        if(!db){ QRD.mem[store][val.id] = val; return res(true); }
+        try{
+          var tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).put(val);
+          tx.oncomplete = function(){ res(true); };
+          tx.onerror = function(){ res(false); };
+          tx.onabort = function(){ res(false); };
+        }catch(e){ res(false); }
+      });
+    });
+  }
+  function qrDelRec(store, id){
+    return qrDB().then(function(db){
+      return new Promise(function(res){
+        if(!db){ delete QRD.mem[store][id]; return res(true); }
+        try{
+          var tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(id);
+          tx.oncomplete = function(){ res(true); };
+          tx.onerror = function(){ res(false); };
+          tx.onabort = function(){ res(false); };
+        }catch(e){ res(false); }
+      });
+    });
+  }
+  function qrGetAll(store){
+    return qrDB().then(function(db){
+      return new Promise(function(res){
+        var out = [], k;
+        if(!db){
+          for(k in QRD.mem[store]){ if(QRD.mem[store].hasOwnProperty(k)) out.push(QRD.mem[store][k]); }
+          return res(out);
+        }
+        try{
+          var rq = db.transaction(store, 'readonly').objectStore(store).openCursor();
+          rq.onsuccess = function(e){
+            var cur = e.target.result;
+            if(cur){ out.push(cur.value); cur.continue(); } else { res(out); }
+          };
+          rq.onerror = function(){ res(out); };
+        }catch(e){ res(out); }
+      });
+    });
+  }
+  function qrLoad(){
+    return Promise.all([qrGetAll('items'), qrGetAll('slots')]).then(function(r){
+      var items = (r[0] || []).filter(function(x){ return x && x.blob; });
+      var slots = (r[1] || []).filter(function(x){ return x && x.id; });
+      QRD.noStore = !QRD.db;
+      slots.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+      QRD.custom = slots.map(function(s){ return {id:s.id, n:String(s.n || 'QR'), ts:s.ts || 0, custom:true}; });
+      QRD.bySlot = {};
+      items.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+      items.forEach(function(it){
+        if(!QRD.bySlot[it.slot]) QRD.bySlot[it.slot] = [];
+        QRD.bySlot[it.slot].push({id:it.id, ts:it.ts, blob:it.blob, url:URL.createObjectURL(it.blob)});
+      });
+      QRD.ready = true;
+      paintQR();
+      if(qrWrap && qrWrap.classList.contains('on')) renderWallet();
+    }).catch(function(){ QRD.ready = true; paintQR(); });
+  }
+
+  /* 사진을 QR이 선명하게 남는 선에서만 줄인다 */
+  function qrShrink(file){
+    return new Promise(function(res){
+      var url = '', img = new Image();
+      try{ url = URL.createObjectURL(file); }catch(e){ return res(file); }
+      img.onload = function(){
+        try{
+          var w = img.naturalWidth || 0, h = img.naturalHeight || 0, big = Math.max(w, h);
+          var cv = document.createElement('canvas');
+          if((file.size <= 700 * 1024 && big <= 2200) || !big || !cv.getContext){
+            URL.revokeObjectURL(url); return res(file);
+          }
+          var sc = Math.min(1, 1800 / big);
+          cv.width = Math.max(1, Math.round(w * sc));
+          cv.height = Math.max(1, Math.round(h * sc));
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          if(cv.toBlob) cv.toBlob(function(b){ res(b || file); }, 'image/jpeg', 0.9);
+          else res(file);
+        }catch(e){ try{ URL.revokeObjectURL(url); }catch(x){} res(file); }
+      };
+      img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} res(file); };
+      img.src = url;
+    });
+  }
+
+  function qrAddFiles(slotId, files){
+    var arr = Array.prototype.slice.call(files || []);
+    if(!arr.length) return Promise.resolve();
+    var cur = QRD.bySlot[slotId] ? QRD.bySlot[slotId].length : 0;
+    arr = arr.slice(0, Math.max(0, 3 - cur));
+    var chain = Promise.resolve();
+    arr.forEach(function(f){
+      chain = chain.then(function(){
+        if(!f || (f.type && !/^image\//.test(f.type))) return;
+        return qrShrink(f).then(function(blob){
+          var rec = {id:'q' + Date.now() + Math.random().toString(36).slice(2, 7), slot:slotId, ts:Date.now(), blob:blob};
+          return qrPut('items', rec).then(function(){
+            if(!QRD.bySlot[slotId]) QRD.bySlot[slotId] = [];
+            QRD.bySlot[slotId].push({id:rec.id, ts:rec.ts, blob:blob, url:URL.createObjectURL(blob)});
+          });
+        });
+      });
+    });
+    return chain.then(function(){ QRD.focus = slotId; paintQR(); renderWallet(); });
+  }
+  function qrRemove(slotId, itemId){
+    return qrDelRec('items', itemId).then(function(){
+      var arr = QRD.bySlot[slotId] || [];
+      for(var i = 0; i < arr.length; i++){
+        if(arr[i].id === itemId){
+          try{ URL.revokeObjectURL(arr[i].url); }catch(e){}
+          arr.splice(i, 1);
+          break;
+        }
+      }
+      paintQR(); renderWallet();
+    });
+  }
+  function qrAddSlot(name){
+    name = String(name || '').replace(/^\s+|\s+$/g, '').slice(0, 24);
+    if(!name) return;
+    var rec = {id:'c' + Date.now() + Math.random().toString(36).slice(2, 6), n:name, ts:Date.now()};
+    qrPut('slots', rec).then(function(){
+      QRD.custom.push({id:rec.id, n:name, ts:rec.ts, custom:true});
+      QRD.focus = rec.id;
+      renderWallet();
+      var body = document.getElementById('qrBody');
+      var el = document.getElementById('qrslot-' + rec.id);
+      if(body && el) body.scrollTop = Math.max(0, el.offsetTop - 8);
+    });
+  }
+  function qrRemoveSlot(id){
+    var list = (QRD.bySlot[id] || []).slice();
+    var chain = Promise.resolve();
+    list.forEach(function(im){ chain = chain.then(function(){ return qrRemove(id, im.id); }); });
+    return chain.then(function(){ return qrDelRec('slots', id); }).then(function(){
+      delete QRD.bySlot[id];
+      QRD.custom = QRD.custom.filter(function(c){ return c.id !== id; });
+      if(QRD.focus === id) QRD.focus = '';
+      paintQR(); renderWallet();
+    });
+  }
+
+  /* --- 지갑 화면 --- */
+  function renderWallet(){
+    var head = document.getElementById('qrHead'), body = document.getElementById('qrBody');
+    if(!head || !body) return;
+    var n = qrCountNum();
+    head.innerHTML = '<div class="av" style="width:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1">🎫</div>' +
+      '<div class="hx"><h3 id="qrTitle">' + esc(t(UI.qrTitle)) + '</h3><div class="ctx">' + esc(t(UI.qrSub(n))) + '</div></div>' +
+      '<button class="sheetX" type="button" id="qrClose" aria-label="' + esc(t(UI.close)) + '">✕</button>';
+
+    var h = '<div class="qrPriv"><span>🔒</span><div>' + t(UI.qrPriv) +
+            (QRD.noStore ? '<br><b>' + esc(t(UI.qrNoStore)) + '</b>' : '') + '</div></div>';
+    qrAllSlots().forEach(function(s){
+      var list = QRD.bySlot[s.id] || [];
+      h += '<div class="qrSlot' + (s.id === QRD.focus ? ' focus' : '') + '" id="qrslot-' + esc(s.id) + '">' +
+           '<div class="qrSlotHd"><span class="em">' + (s.ic || '🎫') + '</span><div class="nm">' + esc(t(s.n)) +
+           (t(s.w) ? '<small>' + esc(t(s.w)) + '</small>' : '') + '</div>' +
+           '<span class="qrCnt' + (list.length ? ' ok' : '') + '">' + list.length + '</span></div>';
+      if(list.length){
+        h += '<div class="qrThumbs">';
+        list.forEach(function(im, i){
+          h += '<button class="qrThumb" type="button" data-qrview="' + esc(s.id) + '|' + i + '" aria-label="' + esc(t(UI.qrOpen)) + '"><img src="' + esc(im.url) + '" alt=""></button>';
+        });
+        h += '</div>';
+      }
+      if(list.length < 3){
+        h += '<button class="qrAdd" type="button" data-qradd="' + esc(s.id) + '">📷 ' + esc(t(UI.qrAddPhoto)) + '</button>' +
+             '<input type="file" accept="image/*" multiple hidden data-qrslot="' + esc(s.id) + '">';
+      }
+      if(s.custom){
+        h += '<button class="qrDelSlot" type="button" data-qrdelslot="' + esc(s.id) + '">' + esc(t(UI.qrDel)) + '</button>';
+      }
+      h += '</div>';
+    });
+    h += '<div class="qrNew"><span class="lbl">' + esc(t(UI.qrNewLbl)) + '</span><div class="qrNewRow">' +
+         '<input type="text" id="qrNewName" maxlength="24" placeholder="' + esc(t(UI.qrNewPh)) + '">' +
+         '<button type="button" id="qrNewAdd">' + esc(t(UI.qrNewBtn)) + '</button></div></div>';
+    body.innerHTML = h;
+  }
+
+  var QV = {slot:'', i:0, fill:false};
+  var qrWrap = document.getElementById('qrWrap');
+  var qrView = document.getElementById('qrView');
+
+  function openQR(slotId){
+    QRD.focus = slotId || '';
+    if(sheetWrap && sheetWrap.classList.contains('on')) closeSheet();
+    renderWallet();
+    if(!qrWrap) return;
+    qrWrap.classList.add('on');
+    qrWrap.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('sheetOpen');
+    var body = document.getElementById('qrBody');
+    if(body) body.scrollTop = 0;
+    if(slotId){
+      window.setTimeout(function(){
+        var el = document.getElementById('qrslot-' + slotId);
+        if(el && body) body.scrollTop = Math.max(0, el.offsetTop - 8);
+      }, 40);
+    }
+  }
+  function closeQR(){
+    if(!qrWrap) return;
+    qrWrap.classList.remove('on');
+    qrWrap.setAttribute('aria-hidden', 'true');
+    if(!(qrView && qrView.classList.contains('on')) && !(sheetWrap && sheetWrap.classList.contains('on'))){
+      document.body.classList.remove('sheetOpen');
+    }
+  }
+  function qrListOf(id){ return QRD.bySlot[id] || []; }
+  function openQrView(slotId, i){
+    var list = qrListOf(slotId);
+    if(!list.length) return;
+    QV.slot = slotId;
+    QV.i = Math.max(0, Math.min(i || 0, list.length - 1));
+    QV.fill = false;
+    paintQrView();
+    if(qrView){
+      qrView.classList.add('on');
+      qrView.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('sheetOpen');
+    }
+  }
+  function closeQrView(){
+    if(!qrView) return;
+    qrView.classList.remove('on');
+    qrView.setAttribute('aria-hidden', 'true');
+    if(!(qrWrap && qrWrap.classList.contains('on')) && !(sheetWrap && sheetWrap.classList.contains('on'))){
+      document.body.classList.remove('sheetOpen');
+    }
+  }
+  function paintQrView(){
+    var list = qrListOf(QV.slot), it = list[QV.i], s = qrSlotById(QV.slot);
+    if(!it){ closeQrView(); return; }
+    var bar = document.getElementById('qrVBar');
+    var foot = document.getElementById('qrVFoot');
+    if(bar){
+      bar.innerHTML = '<button type="button" id="qrVClose" aria-label="' + esc(t(UI.close)) + '">✕</button>' +
+        '<div class="nm">' + (s ? (s.ic || '🎫') + ' ' + esc(t(s.n)) : '') + '</div>' +
+        '<div class="ct">' + (QV.i + 1) + ' / ' + list.length + '</div>';
+    }
+    var card = document.getElementById('qrVCard');
+    if(card) card.innerHTML = '<img src="' + esc(it.url) + '" alt="">';
+    var stage = document.getElementById('qrVStage');
+    if(stage) stage.classList.toggle('fill', QV.fill);
+    var hint = document.getElementById('qrVHint');
+    if(hint) hint.textContent = t(QV.fill ? UI.qrShot : UI.qrVHint);
+    if(foot){
+      foot.innerHTML =
+        '<button type="button" class="wide" id="qrVPrev"' + (list.length < 2 ? ' disabled' : '') + '>‹ ' + esc(t(UI.qrPrev)) + '</button>' +
+        '<button type="button" class="wide" id="qrVNext"' + (list.length < 2 ? ' disabled' : '') + '>' + esc(t(UI.qrNext)) + ' ›</button>' +
+        '<button type="button" id="qrVToggle">' + esc(t(QV.fill ? UI.qrFit : UI.qrFill)) + '</button>' +
+        '<button type="button" id="qrVReplace">' + esc(t(UI.qrReplace)) + '</button>' +
+        '<button type="button" class="del" id="qrVDel">' + esc(t(UI.qrDel)) + '</button>' +
+        '<input type="file" accept="image/*" id="qrVFile" hidden>';
+    }
+  }
+
+  function qrReplace(slotId, itemId, file){
+    if(!file) return Promise.resolve();
+    return qrShrink(file).then(function(blob){
+      var arr = QRD.bySlot[slotId] || [], idx = -1, oldTs = Date.now();
+      for(var i = 0; i < arr.length; i++){ if(arr[i].id === itemId){ idx = i; oldTs = arr[i].ts || oldTs; break; } }
+      var rec = {id:'q' + Date.now() + Math.random().toString(36).slice(2, 7), slot:slotId, ts:oldTs, blob:blob};
+      return qrPut('items', rec).then(function(){ return qrDelRec('items', itemId); }).then(function(){
+        if(idx >= 0){
+          try{ URL.revokeObjectURL(arr[idx].url); }catch(e){}
+          arr[idx] = {id:rec.id, ts:rec.ts, blob:blob, url:URL.createObjectURL(blob)};
+        }
+        paintQR();
+        if(qrWrap && qrWrap.classList.contains('on')) renderWallet();
+        paintQrView();
+      });
+    });
+  }
+
+  function bindQR(){
+    var top = document.getElementById('qrTop');
+    if(top) top.addEventListener('click', function(){ openQR(''); });
+    if(qrWrap){
+      qrWrap.addEventListener('click', function(e){
+        if(e.target.closest('[data-qrclose]') || e.target.closest('#qrClose')){ closeQR(); return; }
+        var ad = e.target.closest('[data-qradd]');
+        if(ad){
+          var inp = qrWrap.querySelector('input[data-qrslot="' + ad.getAttribute('data-qradd') + '"]');
+          if(inp) inp.click();
+          return;
+        }
+        var vw = e.target.closest('[data-qrview]');
+        if(vw){
+          var p = String(vw.getAttribute('data-qrview')).split('|');
+          openQrView(p[0], Number(p[1] || 0));
+          return;
+        }
+        var ds = e.target.closest('[data-qrdelslot]');
+        if(ds){
+          var sid = ds.getAttribute('data-qrdelslot');
+          var ok = true;
+          try{ ok = window.confirm(t(UI.qrSlotDelAsk)); }catch(err){ ok = true; }
+          if(ok) qrRemoveSlot(sid);
+          return;
+        }
+        if(e.target.closest('#qrNewAdd')){
+          var nm = document.getElementById('qrNewName');
+          if(nm) qrAddSlot(nm.value);
+          return;
+        }
+      });
+      qrWrap.addEventListener('change', function(e){
+        var f = e.target;
+        if(f && f.matches && f.matches('input[data-qrslot]')) qrAddFiles(f.getAttribute('data-qrslot'), f.files);
+      });
+    }
+    if(qrView){
+      qrView.addEventListener('change', function(e){
+        var f = e.target;
+        if(f && f.id === 'qrVFile'){
+          var list = qrListOf(QV.slot), it = list[QV.i];
+          if(it && f.files && f.files[0]) qrReplace(QV.slot, it.id, f.files[0]);
+        }
+      });
+      qrView.addEventListener('click', function(e){
+        if(e.target.closest('#qrVClose')){ closeQrView(); return; }
+        if(e.target.closest('#qrVPrev')){
+          var l1 = qrListOf(QV.slot);
+          if(l1.length > 1){ QV.i = (QV.i + l1.length - 1) % l1.length; paintQrView(); }
+          return;
+        }
+        if(e.target.closest('#qrVNext')){
+          var l2 = qrListOf(QV.slot);
+          if(l2.length > 1){ QV.i = (QV.i + 1) % l2.length; paintQrView(); }
+          return;
+        }
+        if(e.target.closest('#qrVToggle')){ QV.fill = !QV.fill; paintQrView(); return; }
+        if(e.target.closest('#qrVReplace')){
+          var fileIn = document.getElementById('qrVFile');
+          if(fileIn) fileIn.click();
+          return;
+        }
+        if(e.target.closest('#qrVDel')){
+          var ok = true;
+          try{ ok = window.confirm(t(UI.qrDelAsk)); }catch(err){ ok = true; }
+          if(!ok) return;
+          var list = qrListOf(QV.slot), it = list[QV.i];
+          if(!it) return;
+          var at = QV.i;
+          qrRemove(QV.slot, it.id).then(function(){
+            var rest = qrListOf(QV.slot);
+            if(!rest.length){ closeQrView(); }
+            else { QV.i = Math.min(at, rest.length - 1); paintQrView(); }
+          });
+          return;
+        }
+      });
+    }
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Escape' && e.key !== 'Esc') return;
+      if(qrView && qrView.classList.contains('on')){ closeQrView(); return; }
+      if(qrWrap && qrWrap.classList.contains('on')){ closeQR(); return; }
+    });
+    qrLoad();
+  }
+
   /* ---------- 시작 ---------- */
   loadState();
   var urlLang = langParam();
@@ -2027,6 +2762,7 @@ body.sheetOpen{overflow:hidden}
   renderAll();
   bind();
   bindGuide();
+  bindQR();
 })();
 </script>
 </body>

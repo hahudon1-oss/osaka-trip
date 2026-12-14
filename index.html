@@ -406,6 +406,12 @@ body.sheetOpen{overflow:hidden}
 .restItem+.restItem{border-top:1px dashed var(--line)}
 .restItem .ri{flex:0 0 15px;font-size:12px;line-height:1.4}
 .restItem b{font-weight:800}
+.restMapBtn{
+  display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;
+  color:var(--accent);background:var(--accent-soft);border:1px solid rgba(224,90,52,.35);
+  border-radius:6px;padding:2px 7px;margin-top:4px;text-decoration:none;line-height:1.35;
+}
+.restMapBtn:active{transform:scale(.98)}
 .rtRest{font-size:10.5px;color:var(--dim);font-weight:700;margin-top:5px;line-height:1.5;word-break:keep-all}
 .rtRest b{color:var(--ink)}
 
@@ -776,7 +782,8 @@ body.sheetOpen{overflow:hidden}
     qrUnlockNetErr: S('티켓 파일을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', 'Could not fetch ticket bundle. Check internet connection.'),
 
     /* 화장실·휴식 */
-    restTitle: S('🚻 화장실 · ☕ 휴식', '🚻 Restroom · ☕ Break')
+    restTitle: S('🚻 화장실 · ☕ 휴식', '🚻 Restroom · ☕ Break'),
+    restMapBtn: S('근처 화장실 지도', 'Restrooms on map')
   };
 
   /* ---------- 저장소 (localStorage 예외 안전 처리) ---------- */
@@ -1860,11 +1867,20 @@ body.sheetOpen{overflow:hidden}
     return '<button class="qrChip" type="button" data-qrgo="' + esc(s.id) + '">' +
            esc(t(UI.qrChip(t(s.s), qrCountOf(s.id)))) + ' ›</button>';
   }
-  function restHtml(list){
+  function toiletMapUrl(it, r){
+    var target = (r && r.q) || (it && it.map && it.map.q) || (it && it.leg && it.leg.dir && it.leg.dir.d) || (it && it.tt ? t(it.tt) : '');
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('public toilet near ' + target);
+  }
+  function restHtml(list, it){
     var h = '<details class="restBox"><summary><span>' + esc(t(UI.restTitle)) + '</span>' +
             '<span class="rc">' + list.length + '</span></summary><div class="restList">';
     list.forEach(function(r){
-      h += '<div class="restItem"><span class="ri">' + r.i + '</span><div>' + t(r.t) + '</div></div>';
+      var btn = '';
+      if(r.i === '🚻'){
+        var u = toiletMapUrl(it, r);
+        btn = '<div><a class="restMapBtn" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">🗺 ' + esc(t(UI.restMapBtn)) + ' ›</a></div>';
+      }
+      h += '<div class="restItem"><span class="ri">' + r.i + '</span><div>' + t(r.t) + btn + '</div></div>';
     });
     return h + '</div></details>';
   }
@@ -1879,7 +1895,7 @@ body.sheetOpen{overflow:hidden}
     if(it.qr) h += qrChipHtml(it.qr);
     if(it.leg) h += legHtml(it.leg);
     if(it.memo) h += '<div class="memo">' + t(it.memo) + '</div>';
-    if(it.rest && it.rest.length) h += restHtml(it.rest);
+    if(it.rest && it.rest.length) h += restHtml(it.rest, it);
     if(it.map){
       h += '<div class="maps"><a href="' + mapUrl(t(it.map.q)) + '" target="_blank" rel="noopener noreferrer">🗺 ' +
            esc(t(it.map.l) || t(UI.mapOpen)) + '</a></div>';

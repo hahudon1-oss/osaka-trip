@@ -54,8 +54,25 @@ body{
 .dday.done{background:#8b96a5}
 .bar .sub{margin:3px 0 0;font-size:11.5px;color:#5b5045;font-weight:600}
 @media (prefers-color-scheme: dark){ .bar .sub{color:#cbbfb2} }
+/* ===== 언어 전환 ===== */
+.whoRow{display:flex;align-items:center;gap:8px;margin-top:7px}
+.whoRow .who{margin:0;flex:1 1 auto;min-width:0}
+.langSw{
+  display:flex;flex:0 0 auto;border:1.5px solid rgba(90,70,50,.18);border-radius:10px;
+  overflow:hidden;background:rgba(255,255,255,.55);box-shadow:var(--shadow);
+}
+@media (prefers-color-scheme: dark){
+  .langSw{border-color:#45505f;background:rgba(255,255,255,.08)}
+}
+.langSw button{
+  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.02em;line-height:1;
+  width:34px;height:30px;padding:0;border:0;background:none;color:#5b5045;cursor:pointer;
+}
+@media (prefers-color-scheme: dark){ .langSw button{color:#cbbfb2} }
+.langSw button.on{background:var(--accent);color:#fff}
+.langSw button:active{transform:scale(.97)}
 .mascot{width:62px;height:62px;flex:0 0 62px;display:block}
-.who{margin:8px 0 0;font-size:11.5px;color:#5b5045;display:flex;align-items:center;gap:5px}
+.who{margin:8px 0 0;font-size:11.5px;color:#5b5045;display:flex;align-items:center;gap:5px;line-height:1.4;text-wrap:balance;word-break:keep-all}
 @media (prefers-color-scheme: dark){ .who{color:#cbbfb2} }
 
 main{flex:1;padding:14px 14px calc(84px + var(--safe))}
@@ -272,12 +289,18 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
   <header class="bar">
     <div class="barRow">
       <div>
-        <h1>오사카 가족여행 <span class="dday" id="dday">D-12</span></h1>
+        <h1><span id="appTitle">오사카 가족여행</span> <span class="dday" id="dday">D-12</span></h1>
         <p class="sub" id="barSub">2026.12.26(토) ~ 12.29(화) · 3박 4일 · 3인</p>
       </div>
       <svg class="mascot" aria-hidden="true"><use href="#mascot"/></svg>
     </div>
-    <p class="who" id="barWho">🐙 다코짱과 함께 — 탭만 누르면 지도까지 열려요</p>
+    <div class="whoRow">
+      <p class="who" id="barWho">🐙 다코짱과 함께 — 탭만 누르면 지도까지 열려요</p>
+      <div class="langSw" id="langSw" role="group" aria-label="언어 전환">
+        <button type="button" data-lang="ko" class="on" aria-pressed="true">한</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
   </header>
   <main id="main"></main>
   <nav class="tabs" id="tabs" aria-label="화면 이동"></nav>
@@ -287,9 +310,119 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
 (function(){
   'use strict';
 
+  /* ---------- 언어 ---------- */
+  var LANG = 'ko';
+  function S(ko, en){ return { ko: ko, en: en }; }
+  function t(v){
+    if(v && typeof v === 'object' && typeof v.ko === 'string'){
+      var x = v[LANG];
+      return (typeof x === 'string') ? x : v.ko;
+    }
+    return v;
+  }
+  function langParam(){
+    var m = /[?&]lang=(ko|en)(&|#|$)/.exec(location.search || '');
+    return m ? m[1] : '';
+  }
+  function setLangParam(l){
+    try{
+      var q = location.search || '';
+      if(/[?&]lang=(ko|en)(&|$)/.test(q)) q = q.replace(/([?&])lang=(ko|en)/, '$1lang=' + l);
+      else q = q ? (q + '&lang=' + l) : ('?lang=' + l);
+      history.replaceState(null, '', location.pathname + q + (location.hash || ''));
+    }catch(e){ /* 주소창을 못 바꿔도 언어는 바뀐다 */ }
+  }
+
+  /* ---------- 화면 문구 ---------- */
+  var UI = {
+    docTitle: S('오사카 가족여행 · 12/26~12/29', 'Osaka Family Trip · Dec 26–29'),
+    docDesc:  S('2026년 12월 26일~29일 오사카 가족여행 3박 4일 일정·이동·쇼핑·면세 계산기',
+                'Osaka family trip, Dec 26–29 2026: 4-day itinerary, transit, shopping and tax-free calculator'),
+    appTitle: S('오사카 가족여행', 'Osaka Family Trip'),
+    appSub:   S('2026.12.26(토) ~ 12.29(화) · 3박 4일 · 3인',
+                'Dec 26 – 29, 2026 · 3 nights · 3 people'),
+    who:      S('🐙 다코짱과 함께 — 탭만 누르면 지도까지 열려요',
+                '🐙 With Takocchan — tap a card to open the map'),
+    ariaLang: S('언어 전환', 'Switch language'),
+    ariaTabs: S('화면 이동', 'Sections'),
+    ddayIng:  S('여행 중', 'On trip'),
+    ddayDone: S('여행 완료', 'Trip complete'),
+    dayN:     function(i){ return S(' · ' + i + '일차', ' · Day ' + i); },
+    stops:    function(n){ return S('일정 ' + n + '개', n + ' stops'); },
+    routes:   function(n){ return S('이동 ' + n + '구간', n + (n === 1 ? ' route' : ' routes')); },
+    tipsTitle: S('실수 방지 메모 · 다코짱', 'Gotcha notes · Takocchan'),
+    now:      S('지금', 'Now'),
+    next:     S('다음', 'Next'),
+    mapOpen:  S('구글맵 열기', 'Open in Google Maps'),
+    dir:      S('길찾기', 'Directions'),
+    kindMove: S('이동', 'Transfer'),
+    toShop:   S('🛍️ 쇼핑 · 면세 ›', '🛍️ Shopping ›'),
+    tabShop:  S('쇼핑', 'Shop'),
+    tabShopS: S('면세', 'Tax-free'),
+    tabPrep:  S('준비', 'Prep'),
+    tabPrepS: S('체크', 'Check'),
+
+    shopTitle: S('쇼핑 · 면세', 'Shopping · Tax-free'),
+    shopSub:   S('체크한 것만 합계에 들어가요', 'Only checked items count in the total'),
+    subShoe:   S('👟 오니츠카', '👟 Onitsuka'),
+    subDonki:  S('🛍️ 돈키 리스트', '🛍️ Don Quijote'),
+    subCalc:   S('🧮 면세 계산기', '🧮 Tax-free calc'),
+    secShoe:   S('👟 오니츠카타이거 GSM', '👟 Onitsuka Tiger GSM'),
+    retail:    S('한국 정가 ', 'Korea retail '),
+    sumBuy:    S('살 것 합계', 'Total to buy'),
+    secSize:   S('📏 사이즈 메모', '📏 Sizing note'),
+    sizeNote:  S('27.5cm = EU 43.5. 난바시티 B1은 정규 라인 위주라 <b>NIPPON MADE는 없어요</b> — 구경은 2일차 신사이바시 PARCO 2층에서.',
+                 '27.5 cm = EU 43.5. Namba City B1 carries mainly the regular line, so <b>no NIPPON MADE</b> — see that on Day 2 at Shinsaibashi Parco 2F.'),
+    secDonki:  S('🛍️ 돈키호테 도톤보리점 10선', '🛍️ Don Quijote Dotonbori · top 10'),
+    donkiDesc: S('24시간 · 1층 관광안내소·면세 카운터 · 가격은 매대 기준',
+                 'Open 24 h · info desk and tax-free counter on 1F · shelf prices'),
+    sumChecked: S('체크한 합계', 'Checked total'),
+    secRoute:  S('🚶 매장 동선', '🚶 Route through the store'),
+    routeNote: S('입구(1층) → <b>2층 화장품</b> → 3층 기념품 → 1층 과자·주류·핫팩 → <b>1층 면세 카운터</b>. 19~21시는 매우 붐비니 22시 이후가 편해요.',
+                 'Entrance (1F) → <b>2F cosmetics</b> → 3F souvenirs → 1F snacks, liquor, heat packs → <b>1F tax-free counter</b>. Very busy 19:00–21:00, so after 22:00 is easier.'),
+    secCalc:   S('🧮 엔화 면세 계산기', '🧮 Yen tax-free calculator'),
+    calcDesc:  S('세금 포함 결제액을 넣으면 공항 환급액과 체감 원화 가격을 계산해요',
+                 'Enter the tax-included price to see the airport refund and the real cost in won'),
+    lblYen:    S('결제 금액 (엔 · 세금 포함)', 'Amount paid (yen, tax included)'),
+    phYen:     S('예: 16500', 'e.g. 16500'),
+    lblRate:   S('환율 (원 / 100엔)', 'Rate (₩ per ¥100)'),
+    lblFee:    S('환급 수수료', 'Refund fee'),
+    fee0:      S('0% · 돈키·빅카메라', '0% · Don Quijote, Bic Camera'),
+    fee10:     S('10% · 유니클로 등', '10% · Uniqlo etc.'),
+    fee23:     S('23% · 다이마루·다카시마야', '23% · Daimaru, Takashimaya'),
+    quickShoe: S('👟 신발 16,500엔', '👟 Shoes ¥16,500'),
+    quickDonki: S('🛍️ 돈키 합계 넣기', '🛍️ Use Don Quijote total'),
+    rSub:      S('세전 금액', 'Before tax'),
+    rPaid:     S('결제한 원화 (약)', 'Paid in won (approx.)'),
+    rRefund:   S('공항 환급액 (추정)', 'Airport refund (est.)'),
+    rRefundKrw: S('환급받는 원화 (약)', 'Refund in won (approx.)'),
+    rNet:      S('체감 실구매가', 'Net cost'),
+    calcEmpty: S('금액을 넣어보세요', 'Enter an amount'),
+    calcHint:  S('2026-11-01부터 일본 면세는 <b>매장에서 세금 포함 결제 → 출국 때 공항 세관 확인 → 10% 환급</b>이에요. 수수료는 환급액에서 빠져요.',
+                 "Since 1 Nov 2026 Japan's tax-free system means <b>pay tax-included in the shop → get a customs check at the airport → 10% refund</b>. The shop fee comes out of the refund."),
+    secRules:  S('📌 면세 규칙 4줄', '📌 Four tax-free rules'),
+    rulesNote: S('① <b>같은 날 같은 매장</b>에서 세전 5,000엔(세금 포함 5,500엔) 이상 — 여권별 합산, 3인 합산 불가<br>② 여권 <b>원본</b> 필요 (사진·복사본 불가)<br>③ 세관 확인 때까지 물건을 <b>전부 소지</b> — 하나라도 빠지면 그 영수증 전체 환급 불가<br>④ 면세품은 <b>별도 캐리어에 몰아 담기</b> — 확인이 빨라져요',
+                 '① Spend <b>¥5,000 before tax (¥5,500 with tax) or more in the same shop on the same day</b> — counted per passport, never across the three of you<br>② Bring the <b>original passport</b> (a photo or copy is refused)<br>③ <b>Carry every item</b> until the customs check — miss one and that whole receipt is refused<br>④ <b>Keep the tax-free items in one suitcase</b> — the check goes faster'),
+    verdictYes: function(a){ return S('✓ 면세 대상 — 세전 ¥' + a + ' (5,000엔 넘음). 여권 1인 기준이니 매장에서 여권 3권을 각각 내세요.',
+                                     '✓ Tax-free — ¥' + a + ' before tax (over ¥5,000). It counts per passport, so hand over all 3 passports at the shop'); },
+    verdictNo: function(a){ return S('면세까지 ¥' + a + ' 남았어요 (세전 5,000엔부터). 같은 날 같은 매장에서 합쳐 계산하면 돼요.',
+                                     '¥' + a + ' more to reach the ¥5,000 threshold (before tax). Combine purchases in the same shop on the same day'); },
+    donkiEmpty: S('돈키 리스트에서 살 것을 먼저 체크해 주세요 🛍️', 'Check the items you want in the Don Quijote list first 🛍️'),
+    checkTitle: S('준비 · 체크리스트', 'Prep · Checklist'),
+    checkSub:   S('누르면 저장돼요 (앱을 닫아도 남아요)', "Taps are saved — they stay after you close the app"),
+    secProg:    S('✅ 진행률', '✅ Progress'),
+    secFare:    S('🚇 교통비 메모', '🚇 Transport budget'),
+    fareNote:   S('전철·지하철 1인 약 <b>2,200엔</b> — 우메다 240 + 기타하마 왕복 380 + USJ 왕복 1,160 + 온천 430 (공항은 셔틀이라 별도). <b>1인 3,000엔 충전</b>이면 충분해요.',
+                   'Trains and metro about <b>¥2,200 per person</b> — Umeda 240 + Kitahama return 380 + USJ return 1,160 + onsen 430 (the airport is by shuttle). <b>¥3,000 credit each</b> is plenty.'),
+    secReset:   S('🔁 처음부터', '🔁 Start over'),
+    resetBtn:   S('체크·쇼핑 표시 모두 지우기', 'Clear every check and shopping mark'),
+    resetAsk:   S('체크리스트와 쇼핑 표시를 모두 지울까요?', 'Clear all checklist and shopping marks?')
+  };
+
   /* ---------- 저장소 (localStorage 예외 안전 처리) ---------- */
   var LSKEY = 'osaka-trip-2026-12';
-  var STATE = { rate: 910, checks: {}, shop: {} };
+  var STATE = { rate: 910, checks: {}, shop: {}, lang: 'ko' };
+  var UIQ = { view: '', pane: 'p1', yen: '', fee: '0' };
   function loadState(){
     try{
       var raw = window.localStorage.getItem(LSKEY);
@@ -299,6 +432,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
       if(typeof o.rate === 'number' && o.rate > 0 && o.rate < 10000) STATE.rate = o.rate;
       if(o.checks && typeof o.checks === 'object') STATE.checks = o.checks;
       if(o.shop && typeof o.shop === 'object') STATE.shop = o.shop;
+      if(o.lang === 'en' || o.lang === 'ko') STATE.lang = o.lang;
     }catch(e){ /* 저장소를 못 읽어도 앱은 그대로 동작 */ }
   }
   function saveState(){
@@ -313,8 +447,9 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
   function mapUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
   function dirUrl(o,d,m){ return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(d) + '&travelmode=' + (m || 'transit'); }
   function n(v, d){ var x = Number(v); return (isFinite(x) ? x : d); }
-  function won(x){ return Math.round(x).toLocaleString('ko-KR'); }
-  function yen(x){ return Math.round(x).toLocaleString('ko-KR'); }
+  function num(x){ return Math.round(x).toLocaleString(LANG === 'en' ? 'en-US' : 'ko-KR'); }
+  function won(x){ return LANG === 'en' ? '₩' + num(x) : num(x) + '원'; }
+  function yen(x){ return num(x); }
 
   /* ---------- 좌표(공개 장소) ---------- */
   var P = {
@@ -358,318 +493,474 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
   /* ---------- 일정 데이터 ---------- */
   var DAYS = [
   {
-    id:'d1', tab:'1일차', em:'🛫', date:'12/26', dow:'토', md:[12,26],
-    title:'인천 → 간사이 → 난바 · 도톤보리',
+    id:'d1', tab:S('1일차','Day 1'), em:'🛫', date:'12/26', dow:S('토','Sat'), md:[12,26],
+    title:S('인천 → 간사이 → 난바 · 도톤보리', 'Incheon → Kansai → Namba · Dotonbori'),
     tips:[
-      {i:'🚢', h:'원더크루즈 18:35 집결', t:'도톤보리 <b>1-1-6 Grill Wonder 앞 파란 깃발</b>. 18:40부터 조이패스 QR로 승선권 교환, 19:00편(19:10 출항)이라 늦으면 배를 못 타요.'},
-      {i:'👟', h:'오니츠카는 난바시티 B1 한 곳', t:'11:00~21:00, 실물 피팅 30~40분. 17:15~17:55에 끝내고 도톤보리로 넘어가요.'},
-      {i:'🧳', h:'체크인 16:00', t:'방에 <b>거울이 없어요</b>(손거울) · <b>생수도 없어요</b>(첫날 밤 마트에서 사요). 1층 로비에 자율 짐보관.'}
+      {i:'🚢', h:S('원더크루즈 18:35 집결','Wonder Cruise: meet at 18:35'),
+       t:S('도톤보리 <b>1-1-6 Grill Wonder 앞 파란 깃발</b>. 18:40부터 조이패스 QR로 승선권 교환, 19:00편(19:10 출항)이라 늦으면 배를 못 타요.',
+           'Dotonbori <b>1-1-6, the blue flag in front of Grill Wonder</b>. Swap your Joy Pass QR for a boarding pass from 18:40; the 19:00 slot sails at 19:10, so late means no boat.')},
+      {i:'👟', h:S('오니츠카는 난바시티 B1 한 곳','Onitsuka: Namba City B1 only'),
+       t:S('11:00~21:00, 실물 피팅 30~40분. 17:15~17:55에 끝내고 도톤보리로 넘어가요.',
+           '11:00–21:00, try-ons take 30–40 min. Finish between 17:15 and 17:55, then move on to Dotonbori.')},
+      {i:'🧳', h:S('체크인 16:00','Check-in 16:00'),
+       t:S('방에 <b>거울이 없어요</b>(손거울) · <b>생수도 없어요</b>(첫날 밤 마트에서 사요). 1층 로비에 자율 짐보관.',
+           '<b>No mirror</b> in the room (bring a hand mirror) and <b>no bottled water</b> (buy some at the mart on night one). Self-service luggage storage in the 1F lobby.')}
     ],
     items:[
-      {t:'10:00', ic:'✈️', tt:'인천공항 제2터미널 · 체크인', sub:'여권 3개 · 12:00 진에어 출발',
-       memo:'제네시스 차량은 <b>09:00 인계</b>, 12/29 20:30에 같은 곳에서 받아요. 알림톡의 터미널이 <b>제2터미널</b>인지 한 번 더 확인 — 화면에 1터미널로 보였던 적이 있어요.',
-       map:{q:'인천공항 제2여객터미널'}},
-      {t:'13:50', ic:'🛬', tt:'간사이공항 제1터미널 도착', sub:'입국심사 → 수하물 → 세관 약 40분',
-       memo:'Visit Japan Web QR은 <b>공항 전용 와이파이</b>에서 등록해요. 수하물 찾는 곳에서 큰 캐리어 3개 확인. <b>이코카 3장</b>은 셔틀 타기 전 1층에서 공항역 발권기로(1장 2,000엔 = 보증금 500 + 충전 1,500).',
+      {t:'10:00', ic:'✈️', tt:S('인천공항 제2터미널 · 체크인','Incheon Airport Terminal 2 · check-in'),
+       sub:S('여권 3개 · 12:00 진에어 출발','3 passports · Jin Air departs 12:00'),
+       memo:S('제네시스 차량은 <b>09:00 인계</b>, 12/29 20:30에 같은 곳에서 받아요. 알림톡의 터미널이 <b>제2터미널</b>인지 한 번 더 확인 — 화면에 1터미널로 보였던 적이 있어요.',
+              'The Genesis car is <b>handed over at 09:00</b> and picked up at the same place on 12/29 at 20:30. Double-check that the Alimtalk message says <b>Terminal 2</b> — it once showed Terminal 1.'),
+       map:{q:S('인천공항 제2여객터미널','Incheon Airport Terminal 2')}},
+      {t:'13:50', ic:'🛬', tt:S('간사이공항 제1터미널 도착','Kansai Airport Terminal 1 arrival'),
+       sub:S('입국심사 → 수하물 → 세관 약 40분','Immigration → baggage → customs, about 40 min'),
+       memo:S('Visit Japan Web QR은 <b>공항 전용 와이파이</b>에서 등록해요. 수하물 찾는 곳에서 큰 캐리어 3개 확인. <b>이코카 3장</b>은 셔틀 타기 전 1층에서 공항역 발권기로(1장 2,000엔 = 보증금 500 + 충전 1,500).',
+              'Register the Visit Japan Web QR on the <b>airport Wi-Fi</b>. Count the 3 large suitcases at baggage claim. Get the <b>3 ICOCA cards</b> from the airport-station machines on 1F before the shuttle (¥2,000 each = ¥500 deposit + ¥1,500 credit).'),
        map:{q:P.kix}},
-      {t:'14:30', ic:'🚐', tt:'INNN 카운터 · 숙소 셔틀 탑승', sub:'1층 G출구 옆 · 30분 간격 출발',
-       leg:{kind:'셔틀', sum:'약 50~60분', steps:[
-         {m:'walk', b:'도보 5분', s:'입국장 → <em>1층 G출구 옆 INNN 카운터</em>에서 바우처 QR 제시'},
-         {m:'bus', b:'셔틀 40~50분', s:'대형버스로 환승 → 9인승으로 숙소 문 앞까지'}
-       ], dir:{o:P.kix, d:P.stay, l:'대안 지하철 길찾기'}},
-       memo:'셔틀을 놓쳤을 때는 <b>난카이 공항급행(1인 970엔·45분)</b>으로 난바역 → 니혼바시역 8번 출구 도보 7분이 대안이에요.'},
-      {t:'15:50', ic:'🏠', tt:'숙소 체크인 · 짐 풀고 30분 쉼', sub:'쿠로몬시장 부근 · 니혼바시역 8번 출구 도보 6~8분',
-       memo:'사전 체크인 QR로 셀프 체크인. 변기·세면대·욕조가 분리돼 있고 큰 캐리어 3개를 펼 수 있어요.',
-       map:{q:P.stay, l:'숙소 지도'}},
-      {t:'17:00', ic:'🚶', tt:'숙소 → 난바시티 본관', sub:'도보 13분 · 0.9km',
-       leg:{kind:'도보', sum:'13분 · 0.9km', steps:[
-         {m:'walk', b:'도보 13분', s:'쿠로몬시장을 지나 남쪽으로 — 난바시티 본관 지하 1층'}
-       ], dir:{o:P.stay, d:P.nambacity, l:'숙소에서 길찾기', mode:'walking'}}},
-      {t:'17:15', ic:'👟', tt:'오니츠카타이거 · 난바시티 본관 B1', sub:'11:00~21:00 · 약 30~40분',
-       memo:'<b>GSM OYSTER GREY/OFF-WHITE · 1183C656.020 · 27.5cm · ¥16,500</b>(한국 정가 210,000원). 실물 피팅 후 계산. 결제는 세금 포함, 환급은 공항 세관에서.',
-       map:{q:P.nambacity, l:'매장 지도'}},
-      {t:'17:55', ic:'🚶', tt:'난바시티 → 도톤보리', sub:'도보 12분 · 0.8km',
-       leg:{kind:'도보', sum:'12분 · 0.8km', steps:[
-         {m:'walk', b:'도보 12분', s:'지하상가에서 지상으로 → 도톤보리 강 방향 간식집'}
-       ], dir:{o:P.nambacity, d:P.acchi, l:'도보 길찾기', mode:'walking'}}},
-      {t:'18:10', ic:'🐙', tt:'앗치치혼포 도톤보리점 · 타코야키', sub:'09:00~03:00 · 테이크아웃',
-       memo:'간장마요가 인기. 겉은 바삭하고 <b>속이 매우 뜨거워요</b> — 반으로 갈라 드세요.',
+      {t:'14:30', ic:'🚐', tt:S('INNN 카운터 · 숙소 셔틀 탑승','INNN counter · board the hotel shuttle'),
+       sub:S('1층 G출구 옆 · 30분 간격 출발','1F beside Exit G · leaves every 30 min'),
+       leg:{kind:S('셔틀','Shuttle'), sum:S('약 50~60분','about 50–60 min'), steps:[
+         {m:'walk', b:S('도보 5분','Walk 5 min'), s:S('입국장 → <em>1층 G출구 옆 INNN 카운터</em>에서 바우처 QR 제시',
+                                                   'Arrivals → show the voucher QR at the <em>INNN counter beside Exit G on 1F</em>')},
+         {m:'bus', b:S('셔틀 40~50분','Shuttle 40–50 min'), s:S('대형버스로 환승 → 9인승으로 숙소 문 앞까지',
+                                                             'Transfer to a coach → then a 9-seater to the hotel door')}
+       ], dir:{o:P.kix, d:P.stay, l:S('대안 지하철 길찾기','Alternative by train')}},
+       memo:S('셔틀을 놓쳤을 때는 <b>난카이 공항급행(1인 970엔·45분)</b>으로 난바역 → 니혼바시역 8번 출구 도보 7분이 대안이에요.',
+              'If you miss the shuttle, the <b>Nankai Airport Express (¥970 each, 45 min)</b> to Namba, then a 7-min walk from Nihombashi Exit 8, is the backup.')},
+      {t:'15:50', ic:'🏠', tt:S('숙소 체크인 · 짐 풀고 30분 쉼','Check in · unpack and rest 30 min'),
+       sub:S('쿠로몬시장 부근 · 니혼바시역 8번 출구 도보 6~8분','Near Kuromon Market · 6–8 min walk from Nihombashi Exit 8'),
+       memo:S('사전 체크인 QR로 셀프 체크인. 변기·세면대·욕조가 분리돼 있고 큰 캐리어 3개를 펼 수 있어요.',
+              'Self check-in with the pre-registration QR. Toilet, sink and tub are separate, and the 3 large suitcases open up fine.'),
+       map:{q:P.stay, l:S('숙소 지도','Hotel map')}},
+      {t:'17:00', ic:'🚶', tt:S('숙소 → 난바시티 본관','Hotel → Namba City main building'),
+       sub:S('도보 13분 · 0.9km','Walk 13 min · 0.9 km'),
+       leg:{kind:S('도보','Walk'), sum:S('13분 · 0.9km','13 min · 0.9 km'), steps:[
+         {m:'walk', b:S('도보 13분','Walk 13 min'), s:S('쿠로몬시장을 지나 남쪽으로 — 난바시티 본관 지하 1층',
+                                                       'South past Kuromon Market — Namba City main building, B1')}
+       ], dir:{o:P.stay, d:P.nambacity, l:S('숙소에서 길찾기','Directions from the hotel'), mode:'walking'}}},
+      {t:'17:15', ic:'👟', tt:S('오니츠카타이거 · 난바시티 본관 B1','Onitsuka Tiger · Namba City main Bldg B1'),
+       sub:S('11:00~21:00 · 약 30~40분','11:00–21:00 · 30–40 min'),
+       memo:S('<b>GSM OYSTER GREY/OFF-WHITE · 1183C656.020 · 27.5cm · ¥16,500</b>(한국 정가 210,000원). 실물 피팅 후 계산. 결제는 세금 포함, 환급은 공항 세관에서.',
+              '<b>GSM OYSTER GREY/OFF-WHITE · 1183C656.020 · 27.5 cm · ¥16,500</b> (₩210,000 retail in Korea). Try them on, then pay. The price includes tax; claim the refund at airport customs.'),
+       map:{q:P.nambacity, l:S('매장 지도','Store map')}},
+      {t:'17:55', ic:'🚶', tt:S('난바시티 → 도톤보리','Namba City → Dotonbori'),
+       sub:S('도보 12분 · 0.8km','Walk 12 min · 0.8 km'),
+       leg:{kind:S('도보','Walk'), sum:S('12분 · 0.8km','12 min · 0.8 km'), steps:[
+         {m:'walk', b:S('도보 12분','Walk 12 min'), s:S('지하상가에서 지상으로 → 도톤보리 강 방향 간식집',
+                                                       'Up from the underground mall and on toward the Dotonbori canal food stalls')}
+       ], dir:{o:P.nambacity, d:P.acchi, l:S('도보 길찾기','Walking directions'), mode:'walking'}}},
+      {t:'18:10', ic:'🐙', tt:S('앗치치혼포 도톤보리점 · 타코야키','Acchichi Honpo Dotonbori · takoyaki'),
+       sub:S('09:00~03:00 · 테이크아웃','09:00–03:00 · takeaway'),
+       memo:S('간장마요가 인기. 겉은 바삭하고 <b>속이 매우 뜨거워요</b> — 반으로 갈라 드세요.',
+              'Soy-mayo is the favorite. Crisp outside but <b>scalding inside</b> — split each one before eating.'),
        map:{q:P.acchi}},
-      {t:'18:35', ic:'🚢', tt:'원더크루즈 집결 · Grill Wonder 앞', sub:'도톤보리 1-1-6 · 파란 깃발 · 18:40부터 QR 교환',
-       memo:'웹 예약 고객은 <b>1번 파란 줄</b>. 조이패스 QR 3장을 각자 꺼내 두세요.',
+      {t:'18:35', ic:'🚢', tt:S('원더크루즈 집결 · Grill Wonder 앞','Wonder Cruise meet-up · by Grill Wonder'),
+       sub:S('도톤보리 1-1-6 · 파란 깃발 · 18:40부터 QR 교환','Dotonbori 1-1-6 · blue flag · QR swap from 18:40'),
+       memo:S('웹 예약 고객은 <b>1번 파란 줄</b>. 조이패스 QR 3장을 각자 꺼내 두세요.',
+              'Web bookings use the <b>blue line no. 1</b>. Have all 3 Joy Pass QRs open, one per person.'),
        map:{q:P.wonder}},
-      {t:'19:00', ic:'🌉', tt:'도톤보리 유람 20분', sub:'19:10 출항 · 19:30 귀항',
-       memo:'글리코 간판은 배 위에서 정면으로 지나가요 — 사진은 배에서 찍는 게 제일 잘 나와요.'},
-      {t:'19:45', ic:'🥘', tt:'오코노미야키 미츠키 · 구로몬시장점', sub:'선착장 도보 6분 · 11:00~22:00',
-       memo:'한국어 메뉴판 있음, 구글 4.7. 한 장이 커서 셋이 <b>2장이면 충분</b>(3인 7,000엔 안팎·카드 O). 밀리면 스키야키 호쿠토·치보로.',
+      {t:'19:00', ic:'🌉', tt:S('도톤보리 유람 20분','Dotonbori river cruise · 20 min'),
+       sub:S('19:10 출항 · 19:30 귀항','Sails 19:10 · back 19:30'),
+       memo:S('글리코 간판은 배 위에서 정면으로 지나가요 — 사진은 배에서 찍는 게 제일 잘 나와요.',
+              'The Glico sign passes straight ahead from the boat — photos come out best from the water.')},
+      {t:'19:45', ic:'🥘', tt:S('오코노미야키 미츠키 · 구로몬시장점','Okonomiyaki Mitsuki · Kuromon Market branch'),
+       sub:S('선착장 도보 6분 · 11:00~22:00','6 min walk from the pier · 11:00–22:00'),
+       memo:S('한국어 메뉴판 있음, 구글 4.7. 한 장이 커서 셋이 <b>2장이면 충분</b>(3인 7,000엔 안팎·카드 O). 밀리면 스키야키 호쿠토·치보로.',
+              'Korean menu available, Google 4.7. Portions are big, so <b>two are enough for three</b> (about ¥7,000 for 3 · cards OK). If there is a wait: Sukiyaki Hokuto or Chibo.'),
        map:{q:P.mitsuki}},
-      {t:'20:50', ic:'🛍️', tt:'돈키호테 도톤보리점', sub:'미츠키 도보 10분 · 24시간 · 약 1시간',
-       memo:'2층 화장품 → 3층 기념품 → 1층 과자·주류·핫팩 → <b>1층 면세 카운터</b>. 쿠폰은 <b>계산 전</b>에 보여줘야 해요(스크린샷 불가).',
+      {t:'20:50', ic:'🛍️', tt:S('돈키호테 도톤보리점','Don Quijote Dotonbori'),
+       sub:S('미츠키 도보 10분 · 24시간 · 약 1시간','10 min walk from Mitsuki · 24 h · about 1 hour'),
+       memo:S('2층 화장품 → 3층 기념품 → 1층 과자·주류·핫팩 → <b>1층 면세 카운터</b>. 쿠폰은 <b>계산 전</b>에 보여줘야 해요(스크린샷 불가).',
+              '2F cosmetics → 3F souvenirs → 1F snacks, liquor, heat packs → <b>1F tax-free counter</b>. Show the coupon <b>before paying</b> (screenshots are not accepted).'),
        map:{q:P.donki}},
-      {t:'22:10', ic:'🛒', tt:'생선관 구로몬 나카가와 · 장보기', sub:'24시간 · 다음 날 아침거리',
-       memo:'사카이스지 쪽 입구는 20:00에 닫아요 — <b>아케이드 쪽 입구</b>로 들어가세요. 생수·빵·과일·계란.',
+      {t:'22:10', ic:'🛒', tt:S('생선관 구로몬 나카가와 · 장보기','Kuromon Nakagawa fish shop · groceries'),
+       sub:S('24시간 · 다음 날 아침거리','24 h · breakfast for tomorrow'),
+       memo:S('사카이스지 쪽 입구는 20:00에 닫아요 — <b>아케이드 쪽 입구</b>로 들어가세요. 생수·빵·과일·계란.',
+              'The Sakaisuji-side entrance closes at 20:00 — use the <b>arcade-side entrance</b>. Water, bread, fruit, eggs.'),
        map:{q:P.nakagawa}},
-      {t:'22:35', ic:'🌙', tt:'숙소 복귀', sub:'도보 7분',
-       leg:{kind:'도보', sum:'7분', steps:[{m:'walk', b:'도보 7분', s:'아케이드 → 쿠로몬시장 골목 → 숙소'}], dir:{o:P.nakagawa, d:P.stay, l:'숙소로 길찾기', mode:'walking'}}}
+      {t:'22:35', ic:'🌙', tt:S('숙소 복귀','Back to the hotel'),
+       sub:S('도보 7분','Walk 7 min'),
+       leg:{kind:S('도보','Walk'), sum:S('7분','7 min'), steps:[{m:'walk', b:S('도보 7분','Walk 7 min'), s:S('아케이드 → 쿠로몬시장 골목 → 숙소','Arcade → Kuromon Market alley → hotel')}],
+            dir:{o:P.nakagawa, d:P.stay, l:S('숙소로 길찾기','Directions to the hotel'), mode:'walking'}}}
     ]
   },
   {
-    id:'d2', tab:'2일차', em:'⛩️', date:'12/27', dow:'일', md:[12,27],
-    title:'교토 1일 버스투어 → 신사이바시',
+    id:'d2', tab:S('2일차','Day 2'), em:'⛩️', date:'12/27', dow:S('일','Sun'), md:[12,27],
+    title:S('교토 1일 버스투어 → 신사이바시', 'Kyoto day bus tour → Shinsaibashi'),
     tips:[
-      {i:'🚌', h:'07:40 미팅 · 07:30 도착', t:'츠루동탄 소에몬초점 앞. 같은 자리에 여러 업체 버스가 서니 <b>라쿠투어 빨간 피켓</b>을 먼저 확인하고 예약자 이름을 말해요.'},
-      {i:'⏰', h:'파르코·다이마루 20:00 마감', t:'포터(파르코 1F)·몽벨(다이마루 6F) 모두 20:00. 복귀가 18:30을 넘으면 <b>택시 5분</b>으로 파르코 먼저, 저녁은 뒤로 미뤄요.'},
-      {i:'🍜', h:'이마이 20:10 입장', t:'11:30~21:30(L.O 21:00), 수요일 휴무. 예약 불가라 줄서기지만 138석이라 회전이 빨라요. 길면 와규 이다텐.'}
+      {i:'🚌', h:S('07:40 미팅 · 07:30 도착','Meet 07:40 · arrive 07:30'),
+       t:S('츠루동탄 소에몬초점 앞. 같은 자리에 여러 업체 버스가 서니 <b>라쿠투어 빨간 피켓</b>을 먼저 확인하고 예약자 이름을 말해요.',
+           'in front of Tsuru-dontan Soemoncho. Several tour buses stop there, so look for the <b>Raku Tour red flag</b> and give the booking name.')},
+      {i:'⏰', h:S('파르코·다이마루 20:00 마감','Parco and Daimaru close at 20:00'),
+       t:S('포터(파르코 1F)·몽벨(다이마루 6F) 모두 20:00. 복귀가 18:30을 넘으면 <b>택시 5분</b>으로 파르코 먼저, 저녁은 뒤로 미뤄요.',
+           'Porter (Parco 1F) and Montbell (Daimaru 6F) both close at 20:00. If you get back after 18:30, take a <b>5-min taxi</b> to Parco first and push dinner back.')},
+      {i:'🍜', h:S('이마이 20:10 입장','Imai: in at 20:10'),
+       t:S('11:30~21:30(L.O 21:00), 수요일 휴무. 예약 불가라 줄서기지만 138석이라 회전이 빨라요. 길면 와규 이다텐.',
+           '11:30–21:30 (last order 21:00), closed Wednesdays. No reservations, but with 138 seats the line moves fast. If it is long, try Wagyu Idaten.')}
     ],
     items:[
-      {t:'07:20', ic:'🚶', tt:'숙소 출발 → 츠루동탄 소에몬초점', sub:'도보 약 10분',
-       leg:{kind:'도보', sum:'10분', steps:[
-         {m:'walk', b:'도보 10분', s:'쿠로몬시장을 지나 니혼바시역 골길에서 우회전 → 도톤보리 강 앞'}
-       ], dir:{o:P.stay, d:P.tsurudontan, l:'숙소에서 길찾기', mode:'walking'}}},
-      {t:'07:40', ic:'🚌', tt:'라쿠투어 미팅 · 츠루동탄 소에몬초점 앞', sub:'빨간 피켓 · 07:50 버스 출발',
-       memo:'가이드에게 예약자 이름을 말하고 바우처를 보여줘요. 투어비에 가이드·버스·주차비 포함, <b>청수사 500엔 + 금각사 500엔</b>과 점심은 별도.',
+      {t:'07:20', ic:'🚶', tt:S('숙소 출발 → 츠루동탄 소에몬초점','Leave the hotel → Tsuru-dontan Soemoncho'),
+       sub:S('도보 약 10분','about 10 min walk'),
+       leg:{kind:S('도보','Walk'), sum:S('10분','10 min'), steps:[
+         {m:'walk', b:S('도보 10분','Walk 10 min'), s:S('쿠로몬시장을 지나 니혼바시역 골길에서 우회전 → 도톤보리 강 앞',
+                                                       'Past Kuromon Market, turn right at the Nihombashi alley → by the Dotonbori canal')}
+       ], dir:{o:P.stay, d:P.tsurudontan, l:S('숙소에서 길찾기','Directions from the hotel'), mode:'walking'}}},
+      {t:'07:40', ic:'🚌', tt:S('라쿠투어 미팅 · 츠루동탄 소에몬초점 앞','Raku Tour meet-up · Tsuru-dontan Soemoncho'),
+       sub:S('빨간 피켓 · 07:50 버스 출발','Red flag · bus leaves 07:50'),
+       memo:S('가이드에게 예약자 이름을 말하고 바우처를 보여줘요. 투어비에 가이드·버스·주차비 포함, <b>청수사 500엔 + 금각사 500엔</b>과 점심은 별도.',
+              'Give the guide the booking name and show the voucher. The tour covers guide, bus and parking; <b>Kiyomizu-dera ¥500 + Kinkaku-ji ¥500</b> and lunch are extra.'),
        map:{q:P.tsurudontan}},
-      {t:'07:50', ic:'🚍', tt:'버스 출발 (차 안에서 잠깐 쉬기)', sub:'한국어 가이드 동행'},
-      {t:'오전', ic:'⛩️', tt:'후시미 이나리 신사', sub:'체류 1시간',
-       memo:'천 개의 도리이. 안쪽으로 올라갈수록 한산해요 — 사진은 안쪽에서.',
+      {t:'07:50', ic:'🚍', tt:S('버스 출발 (차 안에서 잠깐 쉬기)','Bus departs (nap on board)'),
+       sub:S('한국어 가이드 동행','Korean-speaking guide with you')},
+      {t:S('오전','AM'), ic:'⛩️', tt:S('후시미 이나리 신사','Fushimi Inari Shrine'),
+       sub:S('체류 1시간','1 hour here'),
+       memo:S('천 개의 도리이. 안쪽으로 올라갈수록 한산해요 — 사진은 안쪽에서.',
+              'Thousands of torii gates. It quiets down the further up you walk — take the photos higher up.'),
        map:{q:P.fushimi}},
-      {t:'오전', ic:'🛕', tt:'청수사 · 산넨자카 (자유 점심)', sub:'체류 2시간',
-       memo:'점심은 <b>규카츠 카츠규 청수 오조사카점</b>(1인 1,500~2,000엔) 11:15 입장 권장 — 일요일 웨이팅이 길어요. 밀리면 세이슈안·오토와 사로.',
+      {t:S('오전','AM'), ic:'🛕', tt:S('청수사 · 산넨자카 (자유 점심)','Kiyomizu-dera · Sannenzaka (free lunch)'),
+       sub:S('체류 2시간','2 hours here'),
+       memo:S('점심은 <b>규카츠 카츠규 청수 오조사카점</b>(1인 1,500~2,000엔) 11:15 입장 권장 — 일요일 웨이팅이 길어요. 밀리면 세이슈안·오토와 사로.',
+              'For lunch, <b>Gyukatsu Katsugyu Kiyomizu Gojozaka</b> (¥1,500–2,000 each) — go in at 11:15, Sunday waits are long. If it is packed: Seishu-an or Otowa-saro.'),
        map:{q:P.kiyomizu}},
-      {t:'오후', ic:'🏯', tt:'금각사 (킨카쿠지)', sub:'체류 50분 · 입장 500엔',
-       memo:'2026년 9월부터 카드 결제도 됩니다.',
+      {t:S('오후','PM'), ic:'🏯', tt:S('금각사 (킨카쿠지)','Kinkaku-ji (Golden Pavilion)'),
+       sub:S('체류 50분 · 입장 500엔','50 min here · ¥500 entry'),
+       memo:S('2026년 9월부터 카드 결제도 됩니다.','Cards have been accepted since September 2026.'),
        map:{q:P.kinkaku}},
-      {t:'오후', ic:'🌉', tt:'아라시야마 · 도게츠교', sub:'체류 2시간',
-       memo:'치쿠린 대나무숲 + 도게츠교. 강바람이 차요 — 장갑 챙기기.',
+      {t:S('오후','PM'), ic:'🌉', tt:S('아라시야마 · 도게츠교','Arashiyama · Togetsukyo Bridge'),
+       sub:S('체류 2시간','2 hours here'),
+       memo:S('치쿠린 대나무숲 + 도게츠교. 강바람이 차요 — 장갑 챙기기.',
+              'Bamboo grove plus Togetsukyo. The riverside wind is cold — bring gloves.'),
        map:{q:P.arashiyama}},
-      {t:'18:00', ic:'🚍', tt:'니혼바시 복귀 · 츠루동탄 앞 하차', sub:'18:00~18:30 도착',
-       memo:'여기서 도톤보리·난바는 도보권이에요. 복귀가 18:30을 넘으면 파르코를 건너뛰고 저녁부터 가는 게 나아요.',
+      {t:'18:00', ic:'🚍', tt:S('니혼바시 복귀 · 츠루동탄 앞 하차','Back at Nihombashi · get off by Tsuru-dontan'),
+       sub:S('18:00~18:30 도착','Arrive 18:00–18:30'),
+       memo:S('여기서 도톤보리·난바는 도보권이에요. 복귀가 18:30을 넘으면 파르코를 건너뛰고 저녁부터 가는 게 나아요.',
+              'Dotonbori and Namba are walkable from here. If you are back after 18:30, skip Parco and go straight to dinner.'),
        map:{q:P.tsurudontan}},
-      {t:'18:20', ic:'👜', tt:'츠루동탄 → 신사이바시 PARCO', sub:'도보 14분 · 1.0km (택시 5분)',
-       leg:{kind:'이동', sum:'도보 14분 · 1.0km', steps:[
-         {m:'walk', b:'도보 14분 · 1.0km', s:'도톤보리 강을 따라 신사이바시스지 방향'},
-         {m:'line', tag:'S', c:L.sennichi, b:'지하철 대안 · 약 6분', s:'니혼바시(<b>S17</b>) → 난바 환승 → 미도스지선 → 신사이바시 · 2정거장'},
-         {m:'taxi', b:'택시 대안 · 5분 · 1,000엔 안팎', s:'복귀가 늦었을 때 — 파르코 20:00 마감을 지키는 쪽'}
-       ], dir:{o:P.tsurudontan, d:P.parco, l:'지하철 길찾기'}}},
-      {t:'18:40', ic:'👜', tt:'PARCO 1F PORTER · 2F 오니츠카타이거', sub:'10:00~20:00 · 20:00 마감',
-       memo:'포터는 1층 INTERNATIONAL GATE. 오니츠카는 1일차 난바시티에서 이미 샀으니 여기선 NIPPON MADE 구경만. <b>19:30에는 계산 줄</b>.',
+      {t:'18:20', ic:'👜', tt:S('츠루동탄 → 신사이바시 PARCO','Tsuru-dontan → Shinsaibashi Parco'),
+       sub:S('도보 14분 · 1.0km (택시 5분)','Walk 14 min · 1.0 km (taxi 5 min)'),
+       leg:{kind:S('이동','Transfer'), sum:S('도보 14분 · 1.0km','Walk 14 min · 1.0 km'), steps:[
+         {m:'walk', b:S('도보 14분 · 1.0km','Walk 14 min · 1.0 km'), s:S('도톤보리 강을 따라 신사이바시스지 방향',
+                                                                    'Along the Dotonbori canal toward Shinsaibashisuji')},
+         {m:'line', tag:'S', c:L.sennichi, b:S('지하철 대안 · 약 6분','Metro option · about 6 min'),
+          s:S('니혼바시(<b>S17</b>) → 난바 환승 → 미도스지선 → 신사이바시 · 2정거장',
+              'Nihombashi (<b>S17</b>) → change at Namba → Midosuji line → Shinsaibashi · 2 stops')},
+         {m:'taxi', b:S('택시 대안 · 5분 · 1,000엔 안팎','Taxi option · 5 min · around ¥1,000'),
+          s:S('복귀가 늦었을 때 — 파르코 20:00 마감을 지키는 쪽',
+              'When you are running late — the way to beat Parco 20:00')}
+       ], dir:{o:P.tsurudontan, d:P.parco, l:S('지하철 길찾기','Transit directions')}}},
+      {t:'18:40', ic:'👜', tt:S('PARCO 1F PORTER · 2F 오니츠카타이거','Parco 1F Porter · 2F Onitsuka Tiger'),
+       sub:S('10:00~20:00 · 20:00 마감','10:00–20:00 · closes 20:00'),
+       memo:S('포터는 1층 INTERNATIONAL GATE. 오니츠카는 1일차 난바시티에서 이미 샀으니 여기선 NIPPON MADE 구경만. <b>19:30에는 계산 줄</b>.',
+              'Porter is 1F INTERNATIONAL GATE. You already bought Onitsuka at Namba City on Day 1, so just look at NIPPON MADE here. <b>Join the checkout line by 19:30.</b>'),
        map:{q:P.parco}},
-      {t:'19:20', ic:'🎒', tt:'몽벨 · 다이마루 신사이바시 남관 6F', sub:'파르코 바로 옆 도보 1분 · 20:00 마감',
-       memo:'19:40에는 계산을 시작해요.',
+      {t:'19:20', ic:'🎒', tt:S('몽벨 · 다이마루 신사이바시 남관 6F','Montbell · Daimaru Shinsaibashi South Bldg 6F'),
+       sub:S('파르코 바로 옆 도보 1분 · 20:00 마감','1 min walk, right by Parco · closes 20:00'),
+       memo:S('19:40에는 계산을 시작해요.','Start paying by 19:40.'),
        map:{q:'大丸心斎橋店'}},
-      {t:'20:10', ic:'🍜', tt:'도톤보리 이마이 본점', sub:'도보 9분 · 0.6km · 11:30~21:30',
-       leg:{kind:'도보', sum:'9분 · 0.6km', steps:[{m:'walk', b:'도보 9분', s:'다이마루에서 도톤보리 강 쪽으로'}], dir:{o:P.parco, d:'34.6686331,135.5027144', l:'도보 길찾기', mode:'walking'}},
-       memo:'1946년 창업 우동 노포. 기쓰네 930엔 · 나베야키 1,850엔, 카드 O.',
+      {t:'20:10', ic:'🍜', tt:S('도톤보리 이마이 본점','Imai main shop · Dotonbori'),
+       sub:S('도보 9분 · 0.6km · 11:30~21:30','Walk 9 min · 0.6 km · 11:30–21:30'),
+       leg:{kind:S('도보','Walk'), sum:S('9분 · 0.6km','9 min · 0.6 km'), steps:[{m:'walk', b:S('도보 9분','Walk 9 min'), s:S('다이마루에서 도톤보리 강 쪽으로','From Daimaru toward the Dotonbori canal')}],
+            dir:{o:P.parco, d:'34.6686331,135.5027144', l:S('도보 길찾기','Walking directions'), mode:'walking'}},
+       memo:S('1946년 창업 우동 노포. 기쓰네 930엔 · 나베야키 1,850엔, 카드 O.',
+              'Udon shop since 1946. Kitsune ¥930 · Nabeyaki ¥1,850, cards OK.'),
        map:{q:'34.6686331,135.5027144'}},
-      {t:'21:10', ic:'🛍️', tt:'돈키호테 도톤보리점 (한 번 더)', sub:'도보 2분 · 24시간',
-       memo:'1일차에 못 산 게 있으면 여기서. 22시 이후가 훨씬 덜 붐벼요.',
+      {t:'21:10', ic:'🛍️', tt:S('돈키호테 도톤보리점 (한 번 더)','Don Quijote Dotonbori (one more time)'),
+       sub:S('도보 2분 · 24시간','Walk 2 min · 24 h'),
+       memo:S('1일차에 못 산 게 있으면 여기서. 22시 이후가 훨씬 덜 붐벼요.',
+              'Anything you missed on Day 1, pick up here. Far less crowded after 22:00.'),
        map:{q:P.donki}},
-      {t:'21:40', ic:'🌙', tt:'숙소 복귀', sub:'도보 7~8분',
-       leg:{kind:'도보', sum:'7~8분', steps:[{m:'walk', b:'도보 7~8분', s:'도톤보리 → 쿠로몬시장 → 숙소'}], dir:{o:P.donki, d:P.stay, l:'숙소로 길찾기', mode:'walking'}}}
+      {t:'21:40', ic:'🌙', tt:S('숙소 복귀','Back to the hotel'),
+       sub:S('도보 7~8분','Walk 7–8 min'),
+       leg:{kind:S('도보','Walk'), sum:S('7~8분','7–8 min'), steps:[{m:'walk', b:S('도보 7~8분','Walk 7–8 min'), s:S('도톤보리 → 쿠로몬시장 → 숙소','Dotonbori → Kuromon Market → hotel')}],
+            dir:{o:P.donki, d:P.stay, l:S('숙소로 길찾기','Directions to the hotel'), mode:'walking'}}}
     ]
   },
   {
-    id:'d3', tab:'3일차', em:'🎢', date:'12/28', dow:'월', md:[12,28],
-    title:'USJ 하루 → 소라니와 온천',
+    id:'d3', tab:S('3일차','Day 3'), em:'🎢', date:'12/28', dow:S('월','Mon'), md:[12,28],
+    title:S('USJ 하루 → 소라니와 온천', 'A full day at USJ → Solaniwa Onsen'),
     tips:[
-      {i:'🎢', h:'08:00 게이트 도착', t:'가방 X-ray·금속탐지에 15~25분 걸려요. <b>07:10 숙소 출발</b>(약 35분·1인 580엔).'},
-      {i:'🍄', h:'요시 바우처는 "요시 스낵 아일랜드"', t:'키노피오 카페가 아니에요(20:00 마감). <b>닌텐도 월드는 나오면 재입장 불가</b> — 나오기 전에 꼭 사용하세요.'},
-      {i:'♨️', h:'온천은 목욕 → 저녁 → 족욕', t:'입욕세 <b>1인 150엔(3인 450엔)</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. 12/28은 B요금이라 차액 없음.'},
-      {i:'🚇', h:'귀가는 지하철 (우버 X)', t:'벤텐초 <b>2A 출구</b> → 주오선 1번선 → 사카이스지혼마치 환승 → 니혼바시. 20:40 출발, 21:05~21:10 도착, 240엔.'}
+      {i:'🎢', h:S('08:00 게이트 도착','At the gate by 08:00'),
+       t:S('가방 X-ray·금속탐지에 15~25분 걸려요. <b>07:10 숙소 출발</b>(약 35분·1인 580엔).',
+           'Bag X-ray and the metal check take 15–25 min. <b>Leave the hotel at 07:10</b> (about 35 min, ¥580 each).')},
+      {i:'🍄', h:S('요시 바우처는 "요시 스낵 아일랜드"','The Yoshi voucher is for “Yoshi’s Snack Island”'),
+       t:S('키노피오 카페가 아니에요(20:00 마감). <b>닌텐도 월드는 나오면 재입장 불가</b> — 나오기 전에 꼭 사용하세요.',
+           'not Kinopio’s Cafe (which closes at 20:00). <b>You cannot re-enter Nintendo World</b> — use it before you leave.')},
+      {i:'♨️', h:S('온천은 목욕 → 저녁 → 족욕','Onsen order: bath → dinner → foot bath'),
+       t:S('입욕세 <b>1인 150엔(3인 450엔)</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. 12/28은 B요금이라 차액 없음.',
+           'The <b>¥150 bath tax per person (¥450 for three)</b> goes at the staffed counter with the <b>physical Travel Wallet card</b>. 12/28 is B-rate, so no surcharge.')},
+      {i:'🚇', h:S('귀가는 지하철 (우버 X)','Take the metro back (not Uber)'),
+       t:S('벤텐초 <b>2A 출구</b> → 주오선 1번선 → 사카이스지혼마치 환승 → 니혼바시. 20:40 출발, 21:05~21:10 도착, 240엔.',
+           'Bentencho <b>Exit 2A</b> → Chuo line, platform 1 → change at Sakaisujihommachi → Nihombashi. Leave 20:40, arrive 21:05–21:10, ¥240.')}
     ],
     items:[
-      {t:'07:10', ic:'🚇', tt:'숙소 → USJ (유니버설시티역)', sub:'약 35분 · 1인 580엔',
-       leg:{kind:'전철', sum:'35분 · 580엔', steps:[
-         {m:'walk', b:'도보 7분', s:'숙소 → 니혼바시역 <em>8번 출구</em>'},
-         {m:'line', tag:'근', c:L.kintetsu, b:'근철 난바선 · 1정거장', s:'니혼바시 → 오사카난바'},
-         {m:'line', tag:'HS', c:L.hanshin, b:'한신 난바선 · 2정거장', s:'오사카난바 → 니시쿠조 (근철+한신 400엔)'},
-         {m:'line', tag:'JR', c:L.jr, b:'환승 · JR 유니버설시티행', s:'니시쿠조 → 유니버설시티 · 180엔'},
-         {m:'walk', b:'도보 5분', s:'유니버설시티역 → USJ 게이트'}
-       ], dir:{o:P.stay, d:P.usj, l:'숙소에서 전철 길찾기'}}},
-      {t:'08:00', ic:'🎡', tt:'USJ 게이트 도착 · 가방 검사', sub:'08:25 입장 · 공식 08:30 개장',
-       memo:'연말엔 조기 개장해요. <b>캔·유리병·외부 음식 반입 금지</b>, 가방은 작은 것으로. 입장권 QR 3장은 게이트 리더기에 직접.',
+      {t:'07:10', ic:'🚇', tt:S('숙소 → USJ (유니버설시티역)','Hotel → USJ (Universal City Station)'),
+       sub:S('약 35분 · 1인 580엔','about 35 min · ¥580 each'),
+       leg:{kind:S('전철','Train'), sum:S('35분 · 580엔','35 min · ¥580'), steps:[
+         {m:'walk', b:S('도보 7분','Walk 7 min'), s:S('숙소 → 니혼바시역 <em>8번 출구</em>','Hotel → Nihombashi Station <em>Exit 8</em>')},
+         {m:'line', tag:S('근','KT'), c:L.kintetsu, b:S('근철 난바선 · 1정거장','Kintetsu Namba line · 1 stop'),
+          s:S('니혼바시 → 오사카난바','Nihombashi → Osaka-Namba')},
+         {m:'line', tag:'HS', c:L.hanshin, b:S('한신 난바선 · 2정거장','Hanshin Namba line · 2 stops'),
+          s:S('오사카난바 → 니시쿠조 (근철+한신 400엔)','Osaka-Namba → Nishikujo (Kintetsu + Hanshin ¥400)')},
+         {m:'line', tag:'JR', c:L.jr, b:S('환승 · JR 유니버설시티행','Change · JR to Universal City'),
+          s:S('니시쿠조 → 유니버설시티 · 180엔','Nishikujo → Universal City · ¥180')},
+         {m:'walk', b:S('도보 5분','Walk 5 min'), s:S('유니버설시티역 → USJ 게이트','Universal City Station → USJ gate')}
+       ], dir:{o:P.stay, d:P.usj, l:S('숙소에서 전철 길찾기','Train directions from the hotel')}}},
+      {t:'08:00', ic:'🎡', tt:S('USJ 게이트 도착 · 가방 검사','Arrive at the USJ gate · bag check'),
+       sub:S('08:25 입장 · 공식 08:30 개장','In at 08:25 · official opening 08:30'),
+       memo:S('연말엔 조기 개장해요. <b>캔·유리병·외부 음식 반입 금지</b>, 가방은 작은 것으로. 입장권 QR 3장은 게이트 리더기에 직접.',
+              'It opens early at year-end. <b>No cans, glass bottles or outside food</b>; keep the bag small. Scan the 3 ticket QRs on the gate reader yourself.'),
        map:{q:P.usj}},
-      {t:'08:30', ic:'🪄', tt:'해리포터 · 포비든 저니', sub:'개장 직후 35분 · 싱글라이더면 더 빨라요',
-       memo:'스릴을 좋아하면 할리우드 드림도 바로 옆이에요.'},
-      {t:'09:30', ic:'🦈', tt:'아미티 빌리지 · 죠스', sub:'09~11시 70분대 · 싱글 5~15분',
-       memo:'물이 튀는 어트랙션이라 추운 날엔 짧게 타고 싶으면 싱글라이더 줄을 쓰세요.'},
-      {t:'11:00', ic:'🍔', tt:'이른 점심 · 아미티 랜딩 레스토랑', sub:'약 45분', memo:'12시 피크를 피해 11:00 입장. 11:50엔 일어나 12:45 닌텐도 존 입구로.'},
-      {t:'12:45', ic:'🍄', tt:'닌텐도 존 입구 대기', sub:'13:00 확약권 3장 제시',
-       memo:'확약권은 <b>입장만</b> 보장해요(익스프레스 아님). 재입장 불가라 화장실은 미리.'},
-      {t:'13:00', ic:'🏎️', tt:'슈퍼 닌텐도 월드', sub:'15:30 퇴장',
-       memo:'마리오 카트(싱글 60~70분) 하나로 압축. <b>동키콩 트램카는 200분대 — 제외</b>. 파워업 밴드 없으면 미니게임 제한.',
+      {t:'08:30', ic:'🪄', tt:S('해리포터 · 포비든 저니','Harry Potter · Forbidden Journey'),
+       sub:S('개장 직후 35분 · 싱글라이더면 더 빨라요','35 min right after opening · faster as a single rider'),
+       memo:S('스릴을 좋아하면 할리우드 드림도 바로 옆이에요.','If you like thrills, Hollywood Dream is right next door.')},
+      {t:'09:30', ic:'🦈', tt:S('아미티 빌리지 · 죠스','Amity Village · Jaws'),
+       sub:S('09~11시 70분대 · 싱글 5~15분','70 min between 09:00 and 11:00 · single rider 5–15 min'),
+       memo:S('물이 튀는 어트랙션이라 추운 날엔 짧게 타고 싶으면 싱글라이더 줄을 쓰세요.',
+              'It splashes, so on a cold day use the single-rider line for a short ride.')},
+      {t:'11:00', ic:'🍔', tt:S('이른 점심 · 아미티 랜딩 레스토랑','Early lunch · Amity Landing Restaurant'),
+       sub:S('약 45분','about 45 min'),
+       memo:S('12시 피크를 피해 11:00 입장. 11:50엔 일어나 12:45 닌텐도 존 입구로.',
+              'Go in at 11:00 to beat the noon rush. Leave at 11:50 for the Nintendo World entrance at 12:45.')},
+      {t:'12:45', ic:'🍄', tt:S('닌텐도 존 입구 대기','Wait at the Nintendo World entrance'),
+       sub:S('13:00 확약권 3장 제시','Show the 3 timed-entry tickets at 13:00'),
+       memo:S('확약권은 <b>입장만</b> 보장해요(익스프레스 아님). 재입장 불가라 화장실은 미리.',
+              'The timed ticket guarantees <b>entry only</b> (it is not Express). No re-entry, so use the restroom first.')},
+      {t:'13:00', ic:'🏎️', tt:S('슈퍼 닌텐도 월드','Super Nintendo World'),
+       sub:S('15:30 퇴장','Leave 15:30'),
+       memo:S('마리오 카트(싱글 60~70분) 하나로 압축. <b>동키콩 트램카는 200분대 — 제외</b>. 파워업 밴드 없으면 미니게임 제한.',
+              'Do Mario Kart only (single rider 60–70 min). <b>Donkey Kong is 200+ min — skip it.</b> Without a Power-Up Band the mini-games are limited.'),
        map:{q:P.nin}},
-      {t:'15:10', ic:'🍳', tt:'요시 스낵 아일랜드 · 푸드 바우처', sub:'20:00 마감 · 나오기 전에',
-       memo:'<b>키노피오 카페가 아니에요.</b> 닌텐도 월드를 나가면 다시 못 들어오니 나오기 직전에 꼭 쓰세요.'},
-      {t:'15:30', ic:'🍌', tt:'미니언 파크 · 미니언 메이헤믹', sub:'60~80분 → 싱글 30~45분',
-       memo:'셋이 함께면 60~80분 — 16:00까지 줄을 서야 17:00 퇴장에 맞아요.'},
-      {t:'17:00', ic:'🚇', tt:'USJ → 소라니와 온천 (벤텐초역)', sub:'약 10~15분 · 180엔',
-       leg:{kind:'전철', sum:'10~15분 · 180엔', steps:[
-         {m:'walk', b:'도보 5분', s:'USJ 게이트 → 유니버설시티역'},
-         {m:'line', tag:'JR', c:L.jr, b:'JR 유니버설시티 → 니시쿠조', s:'1정거장 · 180엔'},
-         {m:'line', tag:'JR', c:L.jr, b:'환승 · 오사카환상선 벤텐초 방면', s:'니시쿠조 → 벤텐초 · 1정거장'},
-         {m:'walk', b:'도보 2~3분', s:'벤텐초역 개찰구에서 <em>연결통로</em>로 온천까지 바로'}
-       ], dir:{o:P.usj, d:P.soraniwa, l:'전철 길찾기'}}},
-      {t:'17:30', ic:'♨️', tt:'소라니와 온천 · OSAKA BAY TOWER', sub:'벤텐초역 직결 · 프런트에서 조이패스 QR 3장 교환',
-       memo:'입욕세 <b>150엔/인 · 3인 450엔</b>은 유인 계산대에서 트래블월렛 실물카드로. 수건·유카타 포함, 암반욕은 19:00까지 별도. 타투 있으면 입장 불가. 입장 마감 22:00.',
+      {t:'15:10', ic:'🍳', tt:S('요시 스낵 아일랜드 · 푸드 바우처','Yoshi’s Snack Island · food voucher'),
+       sub:S('20:00 마감 · 나오기 전에','closes 20:00 · use it before leaving'),
+       memo:S('<b>키노피오 카페가 아니에요.</b> 닌텐도 월드를 나가면 다시 못 들어오니 나오기 직전에 꼭 쓰세요.',
+              '<b>This is not Kinopio’s Cafe.</b> Once you leave Nintendo World you cannot go back, so use it just before you go.')},
+      {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹','Minion Park · Minion Mayhem'),
+       sub:S('60~80분 → 싱글 30~45분','60–80 min → single rider 30–45 min'),
+       memo:S('셋이 함께면 60~80분 — 16:00까지 줄을 서야 17:00 퇴장에 맞아요.',
+              'Together it is 60–80 min — get in line by 16:00 to leave by 17:00.')},
+      {t:'17:00', ic:'🚇', tt:S('USJ → 소라니와 온천 (벤텐초역)','USJ → Solaniwa Onsen (Bentencho Station)'),
+       sub:S('약 10~15분 · 180엔','about 10–15 min · ¥180'),
+       leg:{kind:S('전철','Train'), sum:S('10~15분 · 180엔','10–15 min · ¥180'), steps:[
+         {m:'walk', b:S('도보 5분','Walk 5 min'), s:S('USJ 게이트 → 유니버설시티역','USJ gate → Universal City Station')},
+         {m:'line', tag:'JR', c:L.jr, b:S('JR 유니버설시티 → 니시쿠조','JR Universal City → Nishikujo'), s:S('1정거장 · 180엔','1 stop · ¥180')},
+         {m:'line', tag:'JR', c:L.jr, b:S('환승 · 오사카환상선 벤텐초 방면','Change · Osaka Loop line toward Bentencho'),
+          s:S('니시쿠조 → 벤텐초 · 1정거장','Nishikujo → Bentencho · 1 stop')},
+         {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('벤텐초역 개찰구에서 <em>연결통로</em>로 온천까지 바로',
+                                                     'From the Bentencho ticket gates the <em>connecting walkway</em> runs straight to the onsen')}
+       ], dir:{o:P.usj, d:P.soraniwa, l:S('전철 길찾기','Transit directions')}}},
+      {t:'17:30', ic:'♨️', tt:S('소라니와 온천 · OSAKA BAY TOWER','Solaniwa Onsen · Osaka Bay Tower'),
+       sub:S('벤텐초역 직결 · 프런트에서 조이패스 QR 3장 교환','Direct from Bentencho Station · swap the 3 Joy Pass QRs at the front desk'),
+       memo:S('입욕세 <b>150엔/인 · 3인 450엔</b>은 유인 계산대에서 트래블월렛 실물카드로. 수건·유카타 포함, 암반욕은 19:00까지 별도. 타투 있으면 입장 불가. 입장 마감 22:00.',
+              'The <b>¥150 bath tax each · ¥450 for three</b> is paid at the staffed counter with the physical Travel Wallet card. Towels and yukata included; the rock bath is a separate charge until 19:00. No entry with tattoos. Last entry 22:00.'),
        map:{q:P.soraniwa}},
-      {t:'19:10', ic:'🍱', tt:'관내 저녁 · 구이다오레 요코초', sub:'주문 마감 21:30 · 별도 결제',
-       memo:'목욕 → 저녁 → <b>정원 족욕</b> 순서. 대욕장 22:30, 폐관 23:00.'},
-      {t:'20:40', ic:'🚇', tt:'온천 → 숙소 (니혼바시)', sub:'14~19분 · 240엔',
-       leg:{kind:'지하철', sum:'14~19분 · 240엔', steps:[
-         {m:'walk', b:'도보 2~3분', s:'온천 → 벤텐초역 <em>2A 출구</em>(Osaka Metro 쪽)'},
-         {m:'line', tag:'C', c:L.chuo, b:'주오선 1번선 · 4정거장', s:'벤텐초 → 사카이스지혼마치 (사카이스지혼마치·학연나라토미가오카 방면)'},
-         {m:'line', tag:'K', c:L.sakaisuji, b:'환승 · 사카이스지선 · 2정거장', s:'사카이스지혼마치 → 니혼바시 (덴가차야 방면)'},
-         {m:'walk', b:'도보 7분', s:'니혼바시역 8번 출구 → 숙소 (21:05~21:10 도착)'}
-       ], dir:{o:P.soraniwa, d:P.stay, l:'숙소까지 지하철 길찾기'}}},
-      {t:'21:10', ic:'🌙', tt:'숙소 도착 · 다음 날 체크아웃 준비', sub:'짐 싸기',
-       memo:'우버(3,800~4,500엔) 대신 지하철로 왔어요. 내일 08:30 체크아웃 — 캐리어 3개 정리.'}
+      {t:'19:10', ic:'🍱', tt:S('관내 저녁 · 구이다오레 요코초','Dinner inside · Guida Ore Yokocho'),
+       sub:S('주문 마감 21:30 · 별도 결제','last order 21:30 · paid separately'),
+       memo:S('목욕 → 저녁 → <b>정원 족욕</b> 순서. 대욕장 22:30, 폐관 23:00.',
+              'Order: bath → dinner → <b>foot bath in the garden</b>. Main bath to 22:30, closes 23:00.')},
+      {t:'20:40', ic:'🚇', tt:S('온천 → 숙소 (니혼바시)','Onsen → hotel (Nihombashi)'),
+       sub:S('14~19분 · 240엔','14–19 min · ¥240'),
+       leg:{kind:S('지하철','Metro'), sum:S('14~19분 · 240엔','14–19 min · ¥240'), steps:[
+         {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('온천 → 벤텐초역 <em>2A 출구</em>(Osaka Metro 쪽)',
+                                                       'Onsen → Bentencho Station <em>Exit 2A</em> (Osaka Metro side)')},
+         {m:'line', tag:'C', c:L.chuo, b:S('주오선 1번선 · 4정거장','Chuo line, platform 1 · 4 stops'),
+          s:S('벤텐초 → 사카이스지혼마치 (사카이스지혼마치·학연나라토미가오카 방면)',
+              'Bentencho → Sakaisujihommachi (toward Sakaisujihommachi / Gakken Nara-Tomigaoka)')},
+         {m:'line', tag:'K', c:L.sakaisuji, b:S('환승 · 사카이스지선 · 2정거장','Change · Sakaisuji line · 2 stops'),
+          s:S('사카이스지혼마치 → 니혼바시 (덴가차야 방면)','Sakaisujihommachi → Nihombashi (toward Tengachaya)')},
+         {m:'walk', b:S('도보 7분','Walk 7 min'), s:S('니혼바시역 8번 출구 → 숙소 (21:05~21:10 도착)',
+                                                     'Nihombashi Exit 8 → hotel (arrive 21:05–21:10)')}
+       ], dir:{o:P.soraniwa, d:P.stay, l:S('숙소까지 지하철 길찾기','Metro directions to the hotel')}}},
+      {t:'21:10', ic:'🌙', tt:S('숙소 도착 · 다음 날 체크아웃 준비','Back at the hotel · prep for checkout'),
+       sub:S('짐 싸기','packing'),
+       memo:S('우버(3,800~4,500엔) 대신 지하철로 왔어요. 내일 08:30 체크아웃 — 캐리어 3개 정리.',
+              'We took the metro instead of an Uber (¥3,800–4,500). Checkout tomorrow 08:30 — get the 3 suitcases ready.')}
     ]
   },
   {
-    id:'d4', tab:'4일차', em:'🧳', date:'12/29', dow:'화', md:[12,29],
-    title:'우메다 공중정원 → 기타하마 점심 → 귀국',
+    id:'d4', tab:S('4일차','Day 4'), em:'🧳', date:'12/29', dow:S('화','Tue'), md:[12,29],
+    title:S('우메다 공중정원 → 기타하마 점심 → 귀국', 'Umeda Sky Garden → Kitahama lunch → home'),
     tips:[
-      {i:'🍱', h:'겐야는 화요일 휴무 이력', t:'방문 전 인스타 <b>@tonkatsu_genya</b> 12월 휴무표 확인. 쉬면 우메다에서 점심 먹고 12:40 숙소로.'},
-      {i:'🚐', h:'13:00~13:15 숙소 앞 픽업', t:'12:24~12:45에 니혼바시에서 캐리어를 찾아 <b>12:50까지 숙소 앞</b>으로.'},
-      {i:'🧾', h:'세관 확인이 먼저, 위탁이 나중', t:'간사이 T1 <b>4층 키오스크</b>에서 면세 확인을 수하물 부치기 전에. 하나라도 빠지면 그 영수증 전체 환급 불가예요.'},
-      {i:'✈️', h:'17:35 출발', t:'14:20 T1 도착이면 3시간 여유. 30분 밀리면 13:38 공항급행(→14:29)이 마지막이에요.'}
+      {i:'🍱', h:S('겐야는 화요일 휴무 이력','Genya has closed on Tuesdays before'),
+       t:S('방문 전 인스타 <b>@tonkatsu_genya</b> 12월 휴무표 확인. 쉬면 우메다에서 점심 먹고 12:40 숙소로.',
+           'Check the December closure post on Instagram <b>@tonkatsu_genya</b> before you go. If it is shut, eat in Umeda and be back at the hotel by 12:40.')},
+      {i:'🚐', h:S('13:00~13:15 숙소 앞 픽업','Pickup at the hotel 13:00–13:15'),
+       t:S('12:24~12:45에 니혼바시에서 캐리어를 찾아 <b>12:50까지 숙소 앞</b>으로.',
+           'Collect the suitcases at Nihombashi between 12:24 and 12:45 and be <b>in front of the hotel by 12:50</b>.')},
+      {i:'🧾', h:S('세관 확인이 먼저, 위탁이 나중','Customs check first, bag drop after'),
+       t:S('간사이 T1 <b>4층 키오스크</b>에서 면세 확인을 수하물 부치기 전에. 하나라도 빠지면 그 영수증 전체 환급 불가예요.',
+           'Do the tax-free check at the <b>4F kiosk in Kansai T1</b> before you check the bags. Miss one item and that whole receipt is refused.')},
+      {i:'✈️', h:S('17:35 출발','Departure 17:35'),
+       t:S('14:20 T1 도착이면 3시간 여유. 30분 밀리면 13:38 공항급행(→14:29)이 마지막이에요.',
+           'Reaching T1 at 14:20 leaves 3 hours. If you slip 30 min, the 13:38 Airport Express (arrives 14:29) is the last one.')}
     ],
     items:[
-      {t:'08:30', ic:'🏠', tt:'체크아웃 · 1층 코인락커에 캐리어 3개', sub:'15% 할인 안내 있었음 · 조건은 현장 확인',
-       memo:'동전 준비. <b>충전기·카메라</b> 두고 나오지 않기.'},
-      {t:'08:45', ic:'🚇', tt:'숙소 → 우메다역', sub:'14분 · 240엔',
-       leg:{kind:'지하철', sum:'14분 · 240엔', steps:[
-         {m:'walk', b:'도보 7분', s:'숙소 → 니혼바시역 <em>8번 출구</em>'},
-         {m:'line', tag:'S', c:L.sennichi, b:'센니치마에선 · 1정거장', s:'니혼바시 → 난바 (08:56)'},
-         {m:'line', tag:'M', c:L.mido, b:'환승 · 미도스지선 우메다 방면', s:'난바 → 우메다 (09:10)'},
-         {m:'walk', b:'도보 9분', s:'우메다역 → 우메다 스카이빌딩'}
-       ], dir:{o:P.stay, d:P.sky, l:'숙소에서 지하철 길찾기'}}},
-      {t:'09:20', ic:'🗼', tt:'우메다 스카이빌딩 · 39층 티켓 카운터', sub:'조이패스 QR 교환 · 17시까지 무료 · 재입장 불가',
-       memo:'QR은 각자 1장. 40층·옥상 링 전망대까지 올라가요.',
+      {t:'08:30', ic:'🏠', tt:S('체크아웃 · 1층 코인락커에 캐리어 3개','Check out · 3 suitcases into the 1F coin lockers'),
+       sub:S('15% 할인 안내 있었음 · 조건은 현장 확인','a 15% discount was mentioned · confirm on site'),
+       memo:S('동전 준비. <b>충전기·카메라</b> 두고 나오지 않기.',
+              'Have coins ready. Do not leave the <b>chargers or camera</b> behind.')},
+      {t:'08:45', ic:'🚇', tt:S('숙소 → 우메다역','Hotel → Umeda Station'),
+       sub:S('14분 · 240엔','14 min · ¥240'),
+       leg:{kind:S('지하철','Metro'), sum:S('14분 · 240엔','14 min · ¥240'), steps:[
+         {m:'walk', b:S('도보 7분','Walk 7 min'), s:S('숙소 → 니혼바시역 <em>8번 출구</em>','Hotel → Nihombashi Station <em>Exit 8</em>')},
+         {m:'line', tag:'S', c:L.sennichi, b:S('센니치마에선 · 1정거장','Sennichimae line · 1 stop'), s:S('니혼바시 → 난바 (08:56)','Nihombashi → Namba (08:56)')},
+         {m:'line', tag:'M', c:L.mido, b:S('환승 · 미도스지선 우메다 방면','Change · Midosuji line toward Umeda'), s:S('난바 → 우메다 (09:10)','Namba → Umeda (09:10)')},
+         {m:'walk', b:S('도보 9분','Walk 9 min'), s:S('우메다역 → 우메다 스카이빌딩','Umeda Station → Umeda Sky Building')}
+       ], dir:{o:P.stay, d:P.sky, l:S('숙소에서 지하철 길찾기','Metro directions from the hotel')}}},
+      {t:'09:20', ic:'🗼', tt:S('우메다 스카이빌딩 · 39층 티켓 카운터','Umeda Sky Building · 39F ticket counter'),
+       sub:S('조이패스 QR 교환 · 17시까지 무료 · 재입장 불가','swap the Joy Pass QR · free until 17:00 · no re-entry'),
+       memo:S('QR은 각자 1장. 40층·옥상 링 전망대까지 올라가요.',
+              'One QR each. It takes you up to 40F and the rooftop ring deck.'),
        map:{q:P.sky}},
-      {t:'09:30', ic:'🌤️', tt:'우메다 공중정원 (20~30분)', sub:'09:30~22:30 · 옥상 링',
-       memo:'옥상은 바람이 세요. 요도강·롯산 뷰 — 사진은 40층 유리창 앞이 잘 나와요.'},
-      {t:'10:00', ic:'👕', tt:'링크스 우메다 · 유니클로·GU', sub:'09:30 오픈 · 스카이빌딩 도보 9분',
-       memo:'유니클로 1~2층(10:00~21:00). <b>요도바시 시중 리펀드 카운터</b>에서 현금 환급 정리 가능(카드 등록 필요). 11:05까지.',
+      {t:'09:30', ic:'🌤️', tt:S('우메다 공중정원 (20~30분)','Umeda Sky Garden (20–30 min)'),
+       sub:S('09:30~22:30 · 옥상 링','09:30–22:30 · rooftop ring'),
+       memo:S('옥상은 바람이 세요. 요도강·롯산 뷰 — 사진은 40층 유리창 앞이 잘 나와요.',
+              'The roof is windy. Views over the Yodo River and Mt. Rokko — the best photos are at the 40F windows.')},
+      {t:'10:00', ic:'👕', tt:S('링크스 우메다 · 유니클로·GU','Links Umeda · Uniqlo and GU'),
+       sub:S('09:30 오픈 · 스카이빌딩 도보 9분','opens 09:30 · 9 min walk from the Sky Building'),
+       memo:S('유니클로 1~2층(10:00~21:00). <b>요도바시 시중 리펀드 카운터</b>에서 현금 환급 정리 가능(카드 등록 필요). 11:05까지.',
+              'Uniqlo on 1–2F (10:00–21:00). The <b>Yodobashi instant-refund counter</b> can pay the refund in cash (card registration needed). Done by 11:05.'),
        map:{q:P.links}},
-      {t:'11:20', ic:'🚇', tt:'우메다 → 기타하마역', sub:'13분 · 190엔',
-       leg:{kind:'지하철', sum:'13분 · 190엔', steps:[
-         {m:'walk', b:'지하 연결', s:'링크스에서 지하로 <em>우메다역</em>까지 바로'},
-         {m:'line', tag:'T', c:L.tani, b:'다니마치선 · 히가시우메다 방면', s:'우메다 → 미나미모리마치'},
-         {m:'line', tag:'K', c:L.sakaisuji, b:'환승 · 사카이스지선 덴가차야 방면', s:'미나미모리마치 → 기타하마 (11:33)'},
-         {m:'walk', b:'도보 3분', s:'기타하마역 → 돈카츠 겐야'}
-       ], dir:{o:P.links, d:P.genya, l:'지하철 길찾기'}}},
-      {t:'11:40', ic:'🍱', tt:'돈카츠 겐야 · 기타하마점', sub:'11:30 오픈 · 14:30까지 · 20석',
-       memo:'1인 1,200~1,700엔, 카드·QR O. <b>화요일 휴무 이력</b>이 있어 인스타 12월 휴무표를 꼭 확인해요.',
+      {t:'11:20', ic:'🚇', tt:S('우메다 → 기타하마역','Umeda → Kitahama Station'),
+       sub:S('13분 · 190엔','13 min · ¥190'),
+       leg:{kind:S('지하철','Metro'), sum:S('13분 · 190엔','13 min · ¥190'), steps:[
+         {m:'walk', b:S('지하 연결','Underground link'), s:S('링크스에서 지하로 <em>우메다역</em>까지 바로','From Links straight underground to <em>Umeda Station</em>')},
+         {m:'line', tag:'T', c:L.tani, b:S('다니마치선 · 히가시우메다 방면','Tanimachi line · toward Higashi-Umeda'), s:S('우메다 → 미나미모리마치','Umeda → Minamimorimachi')},
+         {m:'line', tag:'K', c:L.sakaisuji, b:S('환승 · 사카이스지선 덴가차야 방면','Change · Sakaisuji line toward Tengachaya'), s:S('미나미모리마치 → 기타하마 (11:33)','Minamimorimachi → Kitahama (11:33)')},
+         {m:'walk', b:S('도보 3분','Walk 3 min'), s:S('기타하마역 → 돈카츠 겐야','Kitahama Station → Tonkatsu Genya')}
+       ], dir:{o:P.links, d:P.genya, l:S('지하철 길찾기','Metro directions')}}},
+      {t:'11:40', ic:'🍱', tt:S('돈카츠 겐야 · 기타하마점','Tonkatsu Genya · Kitahama'),
+       sub:S('11:30 오픈 · 14:30까지 · 20석','opens 11:30 · until 14:30 · 20 seats'),
+       memo:S('1인 1,200~1,700엔, 카드·QR O. <b>화요일 휴무 이력</b>이 있어 인스타 12월 휴무표를 꼭 확인해요.',
+              '¥1,200–1,700 each, cards and QR OK. It <b>has closed on Tuesdays</b>, so check the December closure post on Instagram.'),
        map:{q:P.genya}},
-      {t:'12:24', ic:'🚇', tt:'기타하마 → 니혼바시 · 짐 찾기', sub:'5분 · 190엔',
-       leg:{kind:'지하철', sum:'5분 · 190엔', steps:[
-         {m:'walk', b:'도보 3분', s:'겐야 → 기타하마역'},
-         {m:'line', tag:'K', c:L.sakaisuji, b:'사카이스지선 · 3정거장', s:'기타하마 → 니혼바시 (12:29)'},
-         {m:'walk', b:'도보 7분', s:'니혼바시역 8번 출구 → 숙소 1층 코인락커'}
-       ], dir:{o:P.genya, d:P.stay, l:'숙소까지 지하철 길찾기'}}},
-      {t:'12:45', ic:'🧳', tt:'캐리어 3개 회수', sub:'숙소 1층 코인락커',
-       memo:'12:50까지 숙소 앞. 픽업 차가 오면 문 앞에서 바로.'},
-      {t:'13:00', ic:'🚐', tt:'INNN 샌딩 픽업 · 숙소 앞', sub:'13:00~13:15 · 간사이 T1 14:20 전후',
-       leg:{kind:'셔틀', sum:'약 60~70분', steps:[
-         {m:'bus', b:'숙소 앞 승차', s:'카톡 <em>innntravel</em>로 받은 탑승 QR 제시 (출발 24시간 전 발송)'},
-         {m:'bus', b:'간사이공항 제1터미널', s:'14:20 전후 도착'}
+      {t:'12:24', ic:'🚇', tt:S('기타하마 → 니혼바시 · 짐 찾기','Kitahama → Nihombashi · collect the bags'),
+       sub:S('5분 · 190엔','5 min · ¥190'),
+       leg:{kind:S('지하철','Metro'), sum:S('5분 · 190엔','5 min · ¥190'), steps:[
+         {m:'walk', b:S('도보 3분','Walk 3 min'), s:S('겐야 → 기타하마역','Genya → Kitahama Station')},
+         {m:'line', tag:'K', c:L.sakaisuji, b:S('사카이스지선 · 3정거장','Sakaisuji line · 3 stops'), s:S('기타하마 → 니혼바시 (12:29)','Kitahama → Nihombashi (12:29)')},
+         {m:'walk', b:S('도보 7분','Walk 7 min'), s:S('니혼바시역 8번 출구 → 숙소 1층 코인락커','Nihombashi Exit 8 → the 1F coin lockers at the hotel')}
+       ], dir:{o:P.genya, d:P.stay, l:S('숙소까지 지하철 길찾기','Metro directions to the hotel')}}},
+      {t:'12:45', ic:'🧳', tt:S('캐리어 3개 회수','Collect the 3 suitcases'),
+       sub:S('숙소 1층 코인락커','1F coin lockers at the hotel'),
+       memo:S('12:50까지 숙소 앞. 픽업 차가 오면 문 앞에서 바로.',
+              'In front of the hotel by 12:50. The pickup car meets you at the door.')},
+      {t:'13:00', ic:'🚐', tt:S('INNN 샌딩 픽업 · 숙소 앞','INNN departure pickup · hotel front'),
+       sub:S('13:00~13:15 · 간사이 T1 14:20 전후','13:00–13:15 · Kansai T1 around 14:20'),
+       leg:{kind:S('셔틀','Shuttle'), sum:S('약 60~70분','about 60–70 min'), steps:[
+         {m:'bus', b:S('숙소 앞 승차','Board at the hotel front'), s:S('카톡 <em>innntravel</em>로 받은 탑승 QR 제시 (출발 24시간 전 발송)',
+                                                                    'Show the boarding QR from KakaoTalk <em>innntravel</em> (sent 24 h before departure)')},
+         {m:'bus', b:S('간사이공항 제1터미널','Kansai Airport Terminal 1'), s:S('14:20 전후 도착','arrive around 14:20')}
        ]}},
-      {t:'14:30', ic:'🧾', tt:'세관 · 면세 확인 (4층 키오스크)', sub:'수하물 위탁 전에 먼저',
-       memo:'여권 3개 + <b>면세품 전부</b>. 면세품은 기내 가방에 넣어두면 확인이 쉬워요.',
+      {t:'14:30', ic:'🧾', tt:S('세관 · 면세 확인 (4층 키오스크)','Customs · tax-free check (4F kiosk)'),
+       sub:S('수하물 위탁 전에 먼저','before the bags are checked'),
+       memo:S('여권 3개 + <b>면세품 전부</b>. 면세품은 기내 가방에 넣어두면 확인이 쉬워요.',
+              '3 passports plus <b>every tax-free item</b>. Keeping them in your cabin bag makes the check quick.'),
        map:{q:P.kix}},
-      {t:'15:00', ic:'🎫', tt:'체크인 · 수하물 위탁', sub:'진에어 LJ368',
-       memo:'여권·탑승권 확인 후 위탁. 세관 확인을 받았으면 위탁해도 되지만, <b>액체류는 위탁 가방</b>에, 귀중품·전자제품은 <b>기내 가방</b>에.'},
-      {t:'17:35', ic:'✈️', tt:'간사이 출발 → 인천 19:45', sub:'제2터미널 도착',
-       memo:'<b>20:30 제네시스 차량 인계</b>(제2터미널). 입국 후 수하물 찾는 곳에서 캐리어 3개.'}
+      {t:'15:00', ic:'🎫', tt:S('체크인 · 수하물 위탁','Check-in · bag drop'),
+       sub:S('진에어 LJ368','Jin Air LJ368'),
+       memo:S('여권·탑승권 확인 후 위탁. 세관 확인을 받았으면 위탁해도 되지만, <b>액체류는 위탁 가방</b>에, 귀중품·전자제품은 <b>기내 가방</b>에.',
+              'Check passports and boarding passes, then drop the bags. With the customs check done you can drop freely — but <b>liquids go in the checked bag</b> and valuables or electronics in the <b>carry-on</b>.')},
+      {t:'17:35', ic:'✈️', tt:S('간사이 출발 → 인천 19:45','Kansai departure → Incheon 19:45'),
+       sub:S('제2터미널 도착','arriving Terminal 2'),
+       memo:S('<b>20:30 제네시스 차량 인계</b>(제2터미널). 입국 후 수하물 찾는 곳에서 캐리어 3개.',
+              '<b>Genesis handover at 20:30</b> (Terminal 2). After arrival collect the 3 suitcases at baggage claim.')}
     ]
   }
   ];
 
   /* ---------- 쇼핑 데이터 ---------- */
   var SHOE = { id:'shoe-gsm', n:'GSM OYSTER GREY/OFF-WHITE', code:'1183C656.020', size:'27.5cm',
-               yen:16500, kr:210000, where:'난바시티 본관 B1 · 11:00~21:00' };
+               yen:16500, kr:210000, where:S('난바시티 본관 B1 · 11:00~21:00','Namba City main Bldg B1 · 11:00–21:00') };
   var DONKI = [
-    {id:'dk1', n:'피노 프리미엄터치 헤어마스크 230g', jp:'フィーノ ヘアマスク', yen:698, fl:'2층 화장품', memo:'230g 액체 — 기내 반입 불가, 위탁'},
-    {id:'dk2', n:'모공무녀 쌀 마스크 10매', jp:'毛穴撫子 お米のマスク', yen:715, fl:'2층 화장품', memo:'면세 매출 1위, 부피 작음'},
-    {id:'dk3', n:'죠네쓰카카쿠 원데이 립', jp:'おっドろきのワンデイリップ', yen:879, fl:'2층 화장품', memo:'인기색은 품절 잦음'},
-    {id:'dk4', n:'비오레 UV 아쿠아리치 70g', jp:'ビオレUV アクアリッチ', yen:800, fl:'2층 화장품', memo:'70g — 기내 OK'},
-    {id:'dk5', n:'자가리코 타코야키맛 8봉', jp:'じゃがりこ たこ焼き味', yen:1080, fl:'3층 기념품', memo:'간사이 한정, 나눠주기 좋아요'},
-    {id:'dk6', n:'죠네쓰카카쿠 표고버섯 스낵 110g', jp:'しいたけスナック', yen:646, fl:'1층 과자', memo:'향이 강해요'},
-    {id:'dk7', n:'죠네쓰카카쿠 한입 군고구마', jp:'ひとくち焼きいも', yen:323, fl:'1층 과자', memo:'아이 간식용'},
-    {id:'dk8', n:'부르봉 알포트 밀크초콜릿 대봉', jp:'アルフォート 大袋', yen:400, fl:'1층 과자', memo:'개별 포장, 숙소 난방에 녹을 수 있어요'},
-    {id:'dk9', n:'라이온 휴족시간 발 시트 18매', jp:'休足時間 18枚', yen:900, fl:'1층 의약품', memo:'많이 걸은 날 필수, 약사 근무시간만'},
-    {id:'dk10', n:'산토리 위스키 각병 700mL', jp:'角瓶 700mL', yen:2100, fl:'1층 주류', memo:'액체 700mL — 위탁만, 1인 2병·2L 한도'}
+    {id:'dk1', n:S('피노 프리미엄터치 헤어마스크 230g','Fino Premium Touch hair mask 230 g'), jp:'フィーノ ヘアマスク', yen:698,
+     fl:S('2층 화장품','2F cosmetics'), memo:S('230g 액체 — 기내 반입 불가, 위탁','230 g liquid — checked bag only')},
+    {id:'dk2', n:S('모공무녀 쌀 마스크 10매','Keana Nadeshiko rice mask · 10 sheets'), jp:'毛穴撫子 お米のマスク', yen:715,
+     fl:S('2층 화장품','2F cosmetics'), memo:S('면세 매출 1위, 부피 작음','No. 1 tax-free seller, small to pack')},
+    {id:'dk3', n:S('죠네쓰카카쿠 원데이 립','Odoroki no One-Day Lip'), jp:'おっドろきのワンデイリップ', yen:879,
+     fl:S('2층 화장품','2F cosmetics'), memo:S('인기색은 품절 잦음','popular shades sell out often')},
+    {id:'dk4', n:S('비오레 UV 아쿠아리치 70g','Bioré UV Aqua Rich 70 g'), jp:'ビオレUV アクアリッチ', yen:800,
+     fl:S('2층 화장품','2F cosmetics'), memo:S('70g — 기내 OK','70 g — OK in carry-on')},
+    {id:'dk5', n:S('자가리코 타코야키맛 8봉','Jagariko takoyaki flavour · 8 packs'), jp:'じゃがりこ たこ焼き味', yen:1080,
+     fl:S('3층 기념품','3F souvenirs'), memo:S('간사이 한정, 나눠주기 좋아요','Kansai limited; easy to share out')},
+    {id:'dk6', n:S('죠네쓰카카쿠 표고버섯 스낵 110g','Shiitake mushroom snack 110 g'), jp:'しいたけスナック', yen:646,
+     fl:S('1층 과자','1F snacks'), memo:S('향이 강해요','strong aroma')},
+    {id:'dk7', n:S('죠네쓰카카쿠 한입 군고구마','Bite-size roasted sweet potato'), jp:'ひとくち焼きいも', yen:323,
+     fl:S('1층 과자','1F snacks'), memo:S('아이 간식용','snack for the kid')},
+    {id:'dk8', n:S('부르봉 알포트 밀크초콜릿 대봉','Bourbon Alfort milk chocolate · large bag'), jp:'アルフォート 大袋', yen:400,
+     fl:S('1층 과자','1F snacks'), memo:S('개별 포장, 숙소 난방에 녹을 수 있어요','individually wrapped; the room heating can melt them')},
+    {id:'dk9', n:S('라이온 휴족시간 발 시트 18매','Lion Kyusoku Jikan foot sheets · 18'), jp:'休足時間 18枚', yen:900,
+     fl:S('1층 의약품','1F medicine'), memo:S('많이 걸은 날 필수, 약사 근무시간만','a must after a long walk; sold during pharmacist hours only')},
+    {id:'dk10', n:S('산토리 위스키 각병 700mL','Suntory Kakubin whisky 700 mL'), jp:'角瓶 700mL', yen:2100,
+     fl:S('1층 주류','1F liquor'), memo:S('액체 700mL — 위탁만, 1인 2병·2L 한도','700 mL liquid — checked only; limit 2 bottles / 2 L per person')}
   ];
 
   /* ---------- 체크리스트 ---------- */
   var CHECKS = [
-    {g:'출발 전 (집·인천공항)', items:[
-      {id:'c1', t:'손거울', d:'숙소 방에 거울이 없어요'},
-      {id:'c2', t:'장갑 3켤레', d:'12월 하순 오사카 밤 1~2도 · 핫팩은 현지에서'},
-      {id:'c3', t:'딸 폰 eSIM 설치 확인', d:'3인 중 마지막 확인'},
-      {id:'c4', t:'eSIM은 출국 전까지 꺼두기', d:'아내 폰은 SIM+eSIM 동시에 켜면 통화가 안 됐어요'},
-      {id:'c5', t:'제네시스 제2터미널 확인', d:'알림톡의 터미널이 2터미널인지 한 번 더'},
-      {id:'c6', t:'카톡 innntravel 친구 추가', d:'12/28 탑승 QR 받을 창구'},
-      {id:'c7', t:'겐야 12월 휴무표 확인', d:'인스타 @tonkatsu_genya — 화요일 휴무 이력'},
-      {id:'c8', t:'USJ QR 4종 이름 붙여 구분', d:'입장권 · 닌텐도 확약권 · 조이패스 · 요시 바우처'},
-      {id:'c9', t:'조이패스 QR 3장 각자 1장', d:'캡처 말고 원본, 화면 밝기 최대로'},
-      {id:'c10', t:'여권 3개 원본', d:'면세·환급·이코카 모두 필요'},
-      {id:'c11', t:'이코카 3장 (1인 3,500엔 충전)', d:'간사이공항역 발권기 2,000엔(보증금 500 + 충전 1,500) · 셔틀 타기 전에'},
-      {id:'c12', t:'트래블월렛 실물카드', d:'온천 입욕세·오프라인 결제용'},
-      {id:'c13', t:'큰 캐리어 3개', d:'셔틀 기본 포함(4개부터 사전 추가)'},
-      {id:'c14', t:'Visit Japan Web 등록', d:'공항 전용 와이파이에서 QR 캡처'}
+    {g:S('출발 전 (집·인천공항)','Before departure (home · Incheon)'), items:[
+      {id:'c1', t:S('손거울','Hand mirror'), d:S('숙소 방에 거울이 없어요','there is no mirror in the room')},
+      {id:'c2', t:S('장갑 3켤레','3 pairs of gloves'), d:S('12월 하순 오사카 밤 1~2도 · 핫팩은 현지에서','late-December Osaka nights 1–2 °C · buy heat packs there')},
+      {id:'c3', t:S('딸 폰 eSIM 설치 확인','Check the eSIM on your daughter’s phone'), d:S('3인 중 마지막 확인','the last of the three to confirm')},
+      {id:'c4', t:S('eSIM은 출국 전까지 꺼두기','Keep the eSIMs off until you fly'), d:S('아내 폰은 SIM+eSIM 동시에 켜면 통화가 안 됐어요','on your wife’s phone, SIM and eSIM on together broke calls')},
+      {id:'c5', t:S('제네시스 제2터미널 확인','Confirm the Genesis at Terminal 2'), d:S('알림톡의 터미널이 2터미널인지 한 번 더','check the Alimtalk terminal one more time')},
+      {id:'c6', t:S('카톡 innntravel 친구 추가','Add innntravel on KakaoTalk'), d:S('12/28 탑승 QR 받을 창구','where the 12/28 boarding QR comes in')},
+      {id:'c7', t:S('겐야 12월 휴무표 확인','Check Genya’s December closures'), d:S('인스타 @tonkatsu_genya — 화요일 휴무 이력','Instagram @tonkatsu_genya — has closed on Tuesdays')},
+      {id:'c8', t:S('USJ QR 4종 이름 붙여 구분','Label the four USJ QRs'), d:S('입장권 · 닌텐도 확약권 · 조이패스 · 요시 바우처','ticket · Nintendo timed entry · Joy Pass · Yoshi voucher')},
+      {id:'c9', t:S('조이패스 QR 3장 각자 1장','One Joy Pass QR each (3 total)'), d:S('캡처 말고 원본, 화면 밝기 최대로','the original, not a screenshot; screen at full brightness')},
+      {id:'c10', t:S('여권 3개 원본','3 original passports'), d:S('면세·환급·이코카 모두 필요','needed for tax-free, refunds and ICOCA')},
+      {id:'c11', t:S('이코카 3장 (1인 3,500엔 충전)','3 ICOCA cards (¥3,500 credit each)'), d:S('간사이공항역 발권기 2,000엔(보증금 500 + 충전 1,500) · 셔틀 타기 전에','¥2,000 at the Kansai Airport station machines (¥500 deposit + ¥1,500 credit) · before the shuttle')},
+      {id:'c12', t:S('트래블월렛 실물카드','Physical Travel Wallet card'), d:S('온천 입욕세·오프라인 결제용','for the onsen bath tax and offline payments')},
+      {id:'c13', t:S('큰 캐리어 3개','3 large suitcases'), d:S('셔틀 기본 포함(4개부터 사전 추가)','included in the shuttle (extra from 4 bags)')},
+      {id:'c14', t:S('Visit Japan Web 등록','Register Visit Japan Web'), d:S('공항 전용 와이파이에서 QR 캡처','capture the QR on the airport Wi-Fi')}
     ]},
-    {g:'현지에서', items:[
-      {id:'c20', t:'첫날 밤 생수·아침거리 사기', d:'숙소에 생수 제공이 없어요 (나카가와 22:10)'},
-      {id:'c21', t:'돈키 쿠폰은 계산 전에 제시', d:'스크린샷 불가'},
-      {id:'c22', t:'돈키 면세 카운터는 1층', d:'여권 3권 각자'},
-      {id:'c23', t:'닌텐도 월드 나오기 전 요시 바우처', d:'재입장 불가'},
-      {id:'c24', t:'온천 입욕세 450엔 유인 계산대', d:'트래블월렛 실물카드'},
-      {id:'c25', t:'면세품은 한 캐리어에 몰아 담기', d:'세관 확인 때 전부 보여줘야 해요'},
-      {id:'c26', t:'세관 키오스크는 위탁 전 (4층)', d:'확인 못 받으면 환급 0원'},
-      {id:'c27', t:'방 나올 때 충전기·카메라 확인', d:'4일차 08:30 체크아웃'}
+    {g:S('현지에서','On the ground'), items:[
+      {id:'c20', t:S('첫날 밤 생수·아침거리 사기','Buy water and breakfast on night one'), d:S('숙소에 생수 제공이 없어요 (나카가와 22:10)','no bottled water at the hotel (Nakagawa, 22:10)')},
+      {id:'c21', t:S('돈키 쿠폰은 계산 전에 제시','Show the Don Quijote coupon before paying'), d:S('스크린샷 불가','screenshots are not accepted')},
+      {id:'c22', t:S('돈키 면세 카운터는 1층','Tax-free counter is on 1F'), d:S('여권 3권 각자','3 passports, one each')},
+      {id:'c23', t:S('닌텐도 월드 나오기 전 요시 바우처','Yoshi voucher before leaving Nintendo World'), d:S('재입장 불가','no re-entry')},
+      {id:'c24', t:S('온천 입욕세 450엔 유인 계산대','Onsen bath tax ¥450 at the staffed counter'), d:S('트래블월렛 실물카드','physical Travel Wallet card')},
+      {id:'c25', t:S('면세품은 한 캐리어에 몰아 담기','Keep tax-free items in one suitcase'), d:S('세관 확인 때 전부 보여줘야 해요','customs has to see all of them')},
+      {id:'c26', t:S('세관 키오스크는 위탁 전 (4층)','Customs kiosk before bag drop (4F)'), d:S('확인 못 받으면 환급 0원','no check, no refund')},
+      {id:'c27', t:S('방 나올 때 충전기·카메라 확인','Check for chargers and camera on the way out'), d:S('4일차 08:30 체크아웃','Day 4, checkout 08:30')}
     ]}
   ];
 
   /* ---------- 렌더 ---------- */
-  function tipHtml(t){
-    return '<div class="tip"><div class="ti">' + t.i + '</div><div><b>' + t.h + '</b> — ' + t.t + '</div></div>';
+  function tipHtml(it){
+    return '<div class="tip"><div class="ti">' + it.i + '</div><div><b>' + t(it.h) + '</b> — ' + t(it.t) + '</div></div>';
   }
-  function stepHtml(s){
+  function stepHtml(st){
     var cls = 'sd', style = '', label = '';
-    if(s.m === 'walk'){ cls += ' walk'; label = '🚶'; }
-    else if(s.m === 'bus'){ label = '🚌'; style = 'background:#0f8a8a'; }
-    else if(s.m === 'taxi'){ label = '🚕'; style = 'background:#c68a00'; }
-    else { style = 'background:' + (s.c || '#5c6773'); label = s.tag || ''; }
+    if(st.m === 'walk'){ cls += ' walk'; label = '🚶'; }
+    else if(st.m === 'bus'){ label = '🚌'; style = 'background:#0f8a8a'; }
+    else if(st.m === 'taxi'){ label = '🚕'; style = 'background:#c68a00'; }
+    else { style = 'background:' + (st.c || '#5c6773'); label = st.tag ? esc(t(st.tag)) : ''; }
     return '<li><div class="' + cls + '" style="' + style + '">' + label + '</div>' +
-           '<div class="stx"><b>' + s.b + '</b><span>' + s.s + '</span></div></li>';
+           '<div class="stx"><b>' + t(st.b) + '</b><span>' + t(st.s) + '</span></div></li>';
   }
   function legHtml(leg){
-    var h = '<div class="leg"><div class="leghd"><span class="chip">' + esc(leg.kind || '이동') + '</span> ' +
-            '<span class="tot">' + esc(leg.sum) + '</span></div><ul class="steps">';
-    leg.steps.forEach(function(s){ h += stepHtml(s); });
+    var h = '<div class="leg"><div class="leghd"><span class="chip">' + esc(t(leg.kind) || t(UI.kindMove)) + '</span> ' +
+            '<span class="tot">' + esc(t(leg.sum)) + '</span></div><ul class="steps">';
+    leg.steps.forEach(function(st){ h += stepHtml(st); });
     h += '</ul>';
     if(leg.dir){
       h += '<div class="maps"><a class="mini" href="' + dirUrl(leg.dir.o, leg.dir.d, leg.dir.mode) + '" target="_blank" rel="noopener noreferrer">🧭 ' +
-           esc(leg.dir.l || '길찾기') + '</a></div>';
+           esc(t(leg.dir.l) || t(UI.dir)) + '</a></div>';
     }
     return h + '</div>';
   }
   function cardHtml(it, idx, info){
     var cls = 'card', tag = '';
-    if(info && info.nowIdx === idx){ cls += ' is-now'; tag = '<span class="nowTag">지금</span>'; }
-    else if(info && info.nextIdx === idx){ cls += ' is-next'; tag = '<span class="nowTag next">다음</span>'; }
+    if(info && info.nowIdx === idx){ cls += ' is-now'; tag = '<span class="nowTag">' + t(UI.now) + '</span>'; }
+    else if(info && info.nextIdx === idx){ cls += ' is-next'; tag = '<span class="nowTag next">' + t(UI.next) + '</span>'; }
     var h = '<li class="' + cls + '">' + tag + '<div class="top"><div class="time' +
-            (/^\d{1,2}:\d{2}$/.test(it.t) ? '' : ' sm') + '">' + esc(it.t) + '</div><div class="body">';
-    h += '<div class="tt">' + (it.ic ? it.ic + ' ' : '') + it.tt + '</div>';
-    if(it.sub) h += '<div class="sub">' + it.sub + '</div>';
+            (/^\d{1,2}:\d{2}$/.test(it.t) ? '' : ' sm') + '">' + esc(t(it.t)) + '</div><div class="body">';
+    h += '<div class="tt">' + (it.ic ? it.ic + ' ' : '') + t(it.tt) + '</div>';
+    if(it.sub) h += '<div class="sub">' + t(it.sub) + '</div>';
     if(it.leg) h += legHtml(it.leg);
-    if(it.memo) h += '<div class="memo">' + it.memo + '</div>';
+    if(it.memo) h += '<div class="memo">' + t(it.memo) + '</div>';
     if(it.map){
-      h += '<div class="maps"><a href="' + mapUrl(it.map.q) + '" target="_blank" rel="noopener noreferrer">🗺 ' +
-           esc(it.map.l || '구글맵 열기') + '</a></div>';
+      h += '<div class="maps"><a href="' + mapUrl(t(it.map.q)) + '" target="_blank" rel="noopener noreferrer">🗺 ' +
+           esc(t(it.map.l) || t(UI.mapOpen)) + '</a></div>';
     }
     return h + '</div></div></li>';
   }
@@ -678,8 +969,8 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
     var d = new Date();
     return { m: d.getMonth() + 1, d: d.getDate(), min: d.getHours() * 60 + d.getMinutes() };
   }
-  function tMin(t){
-    var m = /^(\d{1,2}):(\d{2})$/.exec(t);
+  function tMin(str){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(str);
     if(!m) return null;
     return Number(m[1]) * 60 + Number(m[2]);
   }
@@ -699,96 +990,91 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
   function dayView(day){
     var info = dayInfo(day);
     var legs = day.items.filter(function(it){ return !!it.leg; }).length;
-    var h = '<section class="dayHead"><div><h2>' + esc(day.tab) + ' · ' + esc(day.date) + '(' + day.dow + ')</h2>' +
-            '<div class="date">' + esc(day.title) + '</div></div>' +
-            '<div class="cnt">일정 ' + day.items.length + '개<br>이동 ' + legs + '구간</div></section>';
-    h += '<div class="tips"><div class="tipsTitle"><svg viewBox="0 0 128 128"><use href="#mascot"/></svg>실수 방지 메모 · 다코짱</div>';
-    day.tips.forEach(function(t){ h += tipHtml(t); });
+    var h = '<section class="dayHead"><div><h2>' + esc(t(day.tab)) + ' · ' + esc(day.date) + '(' + esc(t(day.dow)) + ')</h2>' +
+            '<div class="date">' + esc(t(day.title)) + '</div></div>' +
+            '<div class="cnt">' + esc(t(UI.stops(day.items.length))) + '<br>' + esc(t(UI.routes(legs))) + '</div></section>';
+    h += '<div class="tips"><div class="tipsTitle"><svg viewBox="0 0 128 128"><use href="#mascot"/></svg>' + esc(t(UI.tipsTitle)) + '</div>';
+    day.tips.forEach(function(it){ h += tipHtml(it); });
     h += '</div><ol class="cards">';
     day.items.forEach(function(it, i){ h += cardHtml(it, i, info); });
     h += '</ol>';
     var di = DAYS.indexOf(day), nav = '<div class="dayNav">';
-    if(di > 0) nav += '<button type="button" data-v="' + DAYS[di-1].id + '">‹ ' + DAYS[di-1].tab + '</button>';
-    if(di < DAYS.length - 1) nav += '<button type="button" class="nx" data-v="' + DAYS[di+1].id + '">' + DAYS[di+1].tab + ' ›</button>';
-    else nav += '<button type="button" class="nx" data-v="shop">🛍️ 쇼핑 · 면세 ›</button>';
+    if(di > 0) nav += '<button type="button" data-v="' + DAYS[di-1].id + '">‹ ' + esc(t(DAYS[di-1].tab)) + '</button>';
+    if(di < DAYS.length - 1) nav += '<button type="button" class="nx" data-v="' + DAYS[di+1].id + '">' + esc(t(DAYS[di+1].tab)) + ' ›</button>';
+    else nav += '<button type="button" class="nx" data-v="shop">' + esc(t(UI.toShop)) + '</button>';
     nav += '</div>';
     return h + nav;
   }
 
   /* 쇼핑 */
   function shopView(){
-    var h = '<section class="dayHead"><div><h2>쇼핑 · 면세</h2><div class="date">체크한 것만 합계에 들어가요</div></div></section>';
+    var h = '<section class="dayHead"><div><h2>' + esc(t(UI.shopTitle)) + '</h2><div class="date">' + esc(t(UI.shopSub)) + '</div></div></section>';
     h += '<div class="subTabs" id="shopTabs">' +
-         '<button type="button" data-p="p1" class="on">👟 오니츠카</button>' +
-         '<button type="button" data-p="p2">🛍️ 돈키 리스트</button>' +
-         '<button type="button" data-p="p3">🧮 면세 계산기</button></div>';
+         '<button type="button" data-p="p1" class="on">' + esc(t(UI.subShoe)) + '</button>' +
+         '<button type="button" data-p="p2">' + esc(t(UI.subDonki)) + '</button>' +
+         '<button type="button" data-p="p3">' + esc(t(UI.subCalc)) + '</button></div>';
 
     /* 오니츠카 */
-    h += '<div class="pane on" id="p1"><div class="sec"><h3>👟 오니츠카타이거 GSM</h3>' +
-         '<p class="desc">' + esc(SHOE.where) + ' · 12/26 17:15</p>';
+    h += '<div class="pane on" id="p1"><div class="sec"><h3>' + esc(t(UI.secShoe)) + '</h3>' +
+         '<p class="desc">' + esc(t(SHOE.where)) + ' · 12/26 17:15</p>';
     h += '<div class="shopItem"><button class="chk" type="button" role="checkbox" aria-checked="false" data-shop="' + SHOE.id + '">✓</button>' +
          '<div class="nm">' + esc(SHOE.n) + '<small>' + esc(SHOE.code) + ' · ' + esc(SHOE.size) +
-         ' · 한국 정가 ' + won(SHOE.kr) + '원</small></div><div class="pr">¥' + yen(SHOE.yen) + '</div></div>';
-    h += '<div class="sumBar"><span>살 것 합계</span><b id="shoeSum">¥0</b></div></div>';
-    h += '<div class="sec"><h3>📏 사이즈 메모</h3><div class="noteBox">27.5cm = EU 43.5. 난바시티 B1은 정규 라인 위주라 <b>NIPPON MADE는 없어요</b> — 구경은 2일차 신사이바시 PARCO 2층에서.</div></div></div>';
+         ' · ' + esc(t(UI.retail)) + won(SHOE.kr) + '</small></div><div class="pr">¥' + yen(SHOE.yen) + '</div></div>';
+    h += '<div class="sumBar"><span>' + esc(t(UI.sumBuy)) + '</span><b id="shoeSum">¥0</b></div></div>';
+    h += '<div class="sec"><h3>' + esc(t(UI.secSize)) + '</h3><div class="noteBox">' + t(UI.sizeNote) + '</div></div></div>';
 
     /* 돈키 */
-    h += '<div class="pane" id="p2"><div class="sec"><h3>🛍️ 돈키호테 도톤보리점 10선</h3>' +
-         '<p class="desc">24시간 · 1층 관광안내소·면세 카운터 · 가격은 매대 기준</p>';
+    h += '<div class="pane" id="p2"><div class="sec"><h3>' + esc(t(UI.secDonki)) + '</h3>' +
+         '<p class="desc">' + esc(t(UI.donkiDesc)) + '</p>';
     DONKI.forEach(function(it){
       h += '<div class="shopItem"><button class="chk" type="button" role="checkbox" aria-checked="false" data-shop="' + it.id + '">✓</button>' +
-           '<div class="nm">' + esc(it.n) + '<small>' + esc(it.jp) + ' · ' + esc(it.fl) + ' · ' + esc(it.memo) + '</small></div>' +
+           '<div class="nm">' + esc(t(it.n)) + '<small>' + esc(it.jp) + ' · ' + esc(t(it.fl)) + ' · ' + esc(t(it.memo)) + '</small></div>' +
            '<div class="pr">¥' + yen(it.yen) + '</div></div>';
     });
-    h += '<div class="sumBar"><span>체크한 합계</span><b id="donkiSum">¥0</b></div></div>';
-    h += '<div class="sec"><h3>🚶 매장 동선</h3><div class="noteBox">입구(1층) → <b>2층 화장품</b> → 3층 기념품 → 1층 과자·주류·핫팩 → <b>1층 면세 카운터</b>. 19~21시는 매우 붐비니 22시 이후가 편해요.</div></div></div>';
+    h += '<div class="sumBar"><span>' + esc(t(UI.sumChecked)) + '</span><b id="donkiSum">¥0</b></div></div>';
+    h += '<div class="sec"><h3>' + esc(t(UI.secRoute)) + '</h3><div class="noteBox">' + t(UI.routeNote) + '</div></div></div>';
 
     /* 계산기 */
-    h += '<div class="pane" id="p3"><div class="sec"><h3>🧮 엔화 면세 계산기</h3>' +
-         '<p class="desc">세금 포함 결제액을 넣으면 공항 환급액과 체감 원화 가격을 계산해요</p>';
-    h += '<div class="field"><label for="yenIn">결제 금액 (엔 · 세금 포함)</label>' +
-         '<input id="yenIn" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 16500"></div>';
-    h += '<div class="two"><div class="field"><label for="rateIn">환율 (원 / 100엔)</label>' +
+    h += '<div class="pane" id="p3"><div class="sec"><h3>' + esc(t(UI.secCalc)) + '</h3>' +
+         '<p class="desc">' + esc(t(UI.calcDesc)) + '</p>';
+    h += '<div class="field"><label for="yenIn">' + esc(t(UI.lblYen)) + '</label>' +
+         '<input id="yenIn" type="number" inputmode="numeric" min="0" step="100" placeholder="' + esc(t(UI.phYen)) + '"></div>';
+    h += '<div class="two"><div class="field"><label for="rateIn">' + esc(t(UI.lblRate)) + '</label>' +
          '<input id="rateIn" type="number" inputmode="decimal" min="1" step="1"></div>' +
-         '<div class="field"><label for="feeIn">환급 수수료</label><select id="feeIn">' +
-         '<option value="0">0% · 돈키·빅카메라</option><option value="10">10% · 유니클로 등</option>' +
-         '<option value="23">23% · 다이마루·다카시마야</option></select></div></div>';
-    h += '<div class="quick"><button type="button" data-preset="shoe">👟 신발 16,500엔</button>' +
-         '<button type="button" data-preset="donki">🛍️ 돈키 합계 넣기</button></div>';
+         '<div class="field"><label for="feeIn">' + esc(t(UI.lblFee)) + '</label><select id="feeIn">' +
+         '<option value="0">' + esc(t(UI.fee0)) + '</option><option value="10">' + esc(t(UI.fee10)) + '</option>' +
+         '<option value="23">' + esc(t(UI.fee23)) + '</option></select></div></div>';
+    h += '<div class="quick"><button type="button" data-preset="shoe">' + esc(t(UI.quickShoe)) + '</button>' +
+         '<button type="button" data-preset="donki">' + esc(t(UI.quickDonki)) + '</button></div>';
     h += '<div class="calcOut">' +
-         '<div class="cRow"><div class="k">세전 금액</div><div class="v" id="cSub">¥0</div></div>' +
-         '<div class="cRow"><div class="k">결제한 원화 (약)</div><div class="v" id="cKrw">0원</div></div>' +
-         '<div class="cRow"><div class="k">공항 환급액 (추정)</div><div class="v ok" id="cRefund">¥0</div></div>' +
-         '<div class="cRow"><div class="k">환급받는 원화 (약)</div><div class="v ok" id="cRefundKrw">0원</div></div>' +
-         '<div class="cRow"><div class="k">체감 실구매가</div><div class="v hi" id="cNet">0원</div></div>' +
-         '</div><div class="verdict" id="cVerdict">금액을 넣어보세요</div>';
-    h += '<p class="hint">2026-11-01부터 일본 면세는 <b>매장에서 세금 포함 결제 → 출국 때 공항 세관 확인 → 10% 환급</b>이에요. 수수료는 환급액에서 빠져요.</p></div>';
-    h += '<div class="sec"><h3>📌 면세 규칙 4줄</h3><div class="noteBox">' +
-         '① <b>같은 날 같은 매장</b>에서 세전 5,000엔(세금 포함 5,500엔) 이상 — 여권별 합산, 3인 합산 불가<br>' +
-         '② 여권 <b>원본</b> 필요 (사진·복사본 불가)<br>' +
-         '③ 세관 확인 때까지 물건을 <b>전부 소지</b> — 하나라도 빠지면 그 영수증 전체 환급 불가<br>' +
-         '④ 면세품은 <b>별도 캐리어에 몰아 담기</b> — 확인이 빨라져요' +
-         '</div></div></div>';
+         '<div class="cRow"><div class="k">' + esc(t(UI.rSub)) + '</div><div class="v" id="cSub">¥0</div></div>' +
+         '<div class="cRow"><div class="k">' + esc(t(UI.rPaid)) + '</div><div class="v" id="cKrw">' + won(0) + '</div></div>' +
+         '<div class="cRow"><div class="k">' + esc(t(UI.rRefund)) + '</div><div class="v ok" id="cRefund">¥0</div></div>' +
+         '<div class="cRow"><div class="k">' + esc(t(UI.rRefundKrw)) + '</div><div class="v ok" id="cRefundKrw">' + won(0) + '</div></div>' +
+         '<div class="cRow"><div class="k">' + esc(t(UI.rNet)) + '</div><div class="v hi" id="cNet">' + won(0) + '</div></div>' +
+         '</div><div class="verdict" id="cVerdict">' + esc(t(UI.calcEmpty)) + '</div>';
+    h += '<p class="hint">' + t(UI.calcHint) + '</p></div>';
+    h += '<div class="sec"><h3>' + esc(t(UI.secRules)) + '</h3><div class="noteBox">' + t(UI.rulesNote) + '</div></div></div>';
 
     return h;
   }
 
   /* 준비 */
   function checkView(){
-    var h = '<section class="dayHead"><div><h2>준비 · 체크리스트</h2><div class="date">누르면 저장돼요 (앱을 닫아도 남아요)</div></div></section>';
-    h += '<div class="sec"><h3>✅ 진행률</h3><div class="prog"><i id="progBar" style="width:0%"></i></div>' +
+    var h = '<section class="dayHead"><div><h2>' + esc(t(UI.checkTitle)) + '</h2><div class="date">' + esc(t(UI.checkSub)) + '</div></div></section>';
+    h += '<div class="sec"><h3>' + esc(t(UI.secProg)) + '</h3><div class="prog"><i id="progBar" style="width:0%"></i></div>' +
          '<div class="progTxt"><span id="progTxt">0 / 0</span><span id="progPct">0%</span></div></div>';
-    CHECKS.forEach(function(g, gi){
-      h += '<div class="sec chkGroup"><h4>' + esc(g.g) + '</h4>';
+    CHECKS.forEach(function(g){
+      h += '<div class="sec chkGroup"><h4>' + esc(t(g.g)) + '</h4>';
       g.items.forEach(function(it){
         h += '<div class="clItem" data-cl="' + it.id + '">' +
              '<button class="chk" type="button" role="checkbox" aria-checked="false" data-check="' + it.id + '">✓</button>' +
-             '<div class="tx">' + esc(it.t) + '<small>' + esc(it.d) + '</small></div></div>';
+             '<div class="tx">' + esc(t(it.t)) + '<small>' + esc(t(it.d)) + '</small></div></div>';
       });
       h += '</div>';
     });
-    h += '<div class="sec"><h3>🚇 교통비 메모</h3><div class="noteBox">전철·지하철 1인 약 <b>2,200엔</b> — 우메다 240 + 기타하마 왕복 380 + USJ 왕복 1,160 + 온천 430 (공항은 셔틀이라 별도). <b>1인 3,000엔 충전</b>이면 충분해요.</div></div>';
-    h += '<div class="sec"><h3>🔁 처음부터</h3><button class="btnPlain" type="button" id="resetAll">체크·쇼핑 표시 모두 지우기</button></div>';
+    h += '<div class="sec"><h3>' + esc(t(UI.secFare)) + '</h3><div class="noteBox">' + t(UI.fareNote) + '</div></div>';
+    h += '<div class="sec"><h3>' + esc(t(UI.secReset)) + '</h3><button class="btnPlain" type="button" id="resetAll">' + esc(t(UI.resetBtn)) + '</button></div>';
     return h;
   }
 
@@ -797,10 +1083,10 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
   function tabsHtml(){
     var h = '';
     DAYS.forEach(function(d){
-      h += '<button type="button" data-v="' + d.id + '"><em>' + d.em + '</em>' + d.tab + '<small>' + d.date + '</small></button>';
+      h += '<button type="button" data-v="' + d.id + '"><em>' + d.em + '</em>' + esc(t(d.tab)) + '<small>' + d.date + '</small></button>';
     });
-    h += '<button type="button" data-v="shop"><em>🛍️</em>쇼핑<small>면세</small></button>';
-    h += '<button type="button" data-v="check"><em>✅</em>준비<small>체크</small></button>';
+    h += '<button type="button" data-v="shop"><em>🛍️</em>' + esc(t(UI.tabShop)) + '<small>' + esc(t(UI.tabShopS)) + '</small></button>';
+    h += '<button type="button" data-v="check"><em>✅</em>' + esc(t(UI.tabPrep)) + '<small>' + esc(t(UI.tabPrepS)) + '</small></button>';
     return h;
   }
 
@@ -814,17 +1100,24 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
     h += '<section class="view" id="view-check">' + checkView() + '</section>';
     main.innerHTML = h;
     tabs.innerHTML = tabsHtml();
+    Array.prototype.forEach.call(main.querySelectorAll('.pane'), function(x){
+      x.classList.toggle('on', x.id === UIQ.pane);
+    });
+    Array.prototype.forEach.call(main.querySelectorAll('#shopTabs button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-p') === UIQ.pane);
+    });
   }
 
   function show(v, push){
     var el = document.getElementById('view-' + v);
-    if(!el) v = 'd1', el = document.getElementById('view-d1');
+    if(!el){ v = 'd1'; el = document.getElementById('view-d1'); }
     Array.prototype.forEach.call(main.querySelectorAll('.view'), function(s){ s.classList.remove('on'); });
     el.classList.add('on');
     Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){
       b.classList.toggle('on', b.getAttribute('data-v') === v);
     });
-    if(push){ try{ history.replaceState(null, '', '#' + v); }catch(e){} }
+    UIQ.view = v;
+    if(push){ try{ history.replaceState(null, '', location.pathname + (location.search || '') + '#' + v); }catch(e){} }
     window.scrollTo(0, 0);
   }
 
@@ -838,15 +1131,36 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
     return 'd1';
   }
 
+  /* ---------- 헤더 ---------- */
+  function paintHeader(){
+    var a = document.getElementById('appTitle');
+    if(a) a.textContent = t(UI.appTitle);
+    var b = document.getElementById('barSub');
+    if(b) b.textContent = t(UI.appSub);
+    var w = document.getElementById('barWho');
+    if(w) w.textContent = t(UI.who);
+    var sw = document.getElementById('langSw');
+    if(sw){
+      sw.setAttribute('aria-label', t(UI.ariaLang));
+      Array.prototype.forEach.call(sw.querySelectorAll('button'), function(btn){
+        var on = btn.getAttribute('data-lang') === LANG;
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    if(tabs) tabs.setAttribute('aria-label', t(UI.ariaTabs));
+  }
+
   /* ---------- D-day ---------- */
   function dday(){
     var np = nowParts();
     var start = new Date(2026, 11, 26), today = new Date(2026, np.m - 1, np.d);
     var diff = Math.round((start - today) / 86400000);
     var el = document.getElementById('dday');
+    if(!el) return;
     if(diff > 0){ el.textContent = 'D-' + diff; el.className = 'dday'; }
-    else if(diff >= -3){ el.textContent = '여행 중' + (diff === 0 ? ' · 1일차' : ' · ' + (1 - diff) + '일차'); el.className = 'dday ing'; }
-    else { el.textContent = '여행 완료'; el.className = 'dday done'; }
+    else if(diff >= -3){ el.textContent = t(UI.ddayIng) + (diff === 0 ? t(UI.dayN(1)) : t(UI.dayN(1 - diff))); el.className = 'dday ing'; }
+    else { el.textContent = t(UI.ddayDone); el.className = 'dday done'; }
   }
 
   /* ---------- 쇼핑 상태 ---------- */
@@ -873,33 +1187,37 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
 
   /* ---------- 계산기 ---------- */
   function calc(){
-    var yenVal = Math.max(0, n(document.getElementById('yenIn').value, 0));
-    var rate = Math.max(1, n(document.getElementById('rateIn').value, 910));
-    var fee = Math.max(0, Math.min(100, n(document.getElementById('feeIn').value, 0)));
+    var yenIn = document.getElementById('yenIn');
+    var rateIn = document.getElementById('rateIn');
+    var feeIn = document.getElementById('feeIn');
+    if(!yenIn || !rateIn || !feeIn) return;
+    var yenVal = Math.max(0, n(yenIn.value, 0));
+    var rate = Math.max(1, n(rateIn.value, 910));
+    var fee = Math.max(0, Math.min(100, n(feeIn.value, 0)));
 
     var sub = yenVal / 1.1;
     var tax = yenVal - sub;
     var refundYen = tax * (1 - fee / 100);
-    var krw = yenVal * rate / 100;
+    var krwPaid = yenVal * rate / 100;
     var refundKrw = refundYen * rate / 100;
-    var net = krw - refundKrw;
+    var net = krwPaid - refundKrw;
 
     document.getElementById('cSub').textContent = '¥' + yen(sub);
-    document.getElementById('cKrw').textContent = won(krw) + '원';
+    document.getElementById('cKrw').textContent = won(krwPaid);
     document.getElementById('cRefund').textContent = '¥' + yen(refundYen);
-    document.getElementById('cRefundKrw').textContent = won(refundKrw) + '원';
-    document.getElementById('cNet').textContent = won(net) + '원';
+    document.getElementById('cRefundKrw').textContent = won(refundKrw);
+    document.getElementById('cNet').textContent = won(net);
 
     var v = document.getElementById('cVerdict');
     if(yenVal <= 0){
       v.className = 'verdict';
-      v.textContent = '금액을 넣어보세요';
+      v.textContent = t(UI.calcEmpty);
     } else if(sub >= 5000){
       v.className = 'verdict yes';
-      v.textContent = '✓ 면세 대상 — 세전 ¥' + yen(sub) + ' (5,000엔 넘음). 여권 1인 기준이니 매장에서 여권 3권을 각각 내세요.';
+      v.textContent = t(UI.verdictYes(yen(sub)));
     } else {
       v.className = 'verdict no';
-      v.textContent = '면세까지 ¥' + yen(5000 - sub) + ' 남았어요 (세전 5,000엔부터). 같은 날 같은 매장에서 합쳐 계산하면 돼요.';
+      v.textContent = t(UI.verdictNo(yen(5000 - sub)));
     }
   }
 
@@ -928,6 +1246,47 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
     if(pc) pc.textContent = pct + '%';
   }
 
+  /* ---------- 언어 적용 ---------- */
+  function syncHead(){
+    document.documentElement.lang = LANG;
+    document.title = t(UI.docTitle);
+    var meta = document.querySelector('meta[name="description"]');
+    if(meta) meta.setAttribute('content', t(UI.docDesc));
+  }
+
+  function renderAll(){
+    var yEl = document.getElementById('yenIn');
+    if(yEl && yEl.value !== '') UIQ.yen = yEl.value;
+    var fEl = document.getElementById('feeIn');
+    if(fEl) UIQ.fee = fEl.value;
+    syncHead();
+    paintHeader();
+    build();
+    paintShop();
+    paintCheck();
+    var rateIn = document.getElementById('rateIn');
+    if(rateIn) rateIn.value = STATE.rate;
+    var feeSel = document.getElementById('feeIn');
+    if(feeSel) feeSel.value = UIQ.fee;
+    var back = document.getElementById('yenIn');
+    if(back && UIQ.yen !== '') back.value = UIQ.yen;
+    calc();
+    show(UIQ.view || initialView(), false);
+    dday();
+  }
+
+  function applyLang(l, opts){
+    var next = (l === 'en') ? 'en' : 'ko';
+    if(next === LANG && !(opts && opts.force)) return;
+    LANG = next;
+    STATE.lang = LANG;
+    saveState();
+    if(opts && opts.url) setLangParam(LANG);
+    var keepScroll = (opts && opts.keepScroll) ? (window.pageYOffset || document.documentElement.scrollTop || 0) : 0;
+    renderAll();
+    if(keepScroll) window.scrollTo(0, keepScroll);
+  }
+
   /* ---------- 이벤트 ---------- */
   function bind(){
     tabs.addEventListener('click', function(e){
@@ -935,6 +1294,15 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
       if(!b) return;
       show(b.getAttribute('data-v'), true);
     });
+
+    var sw = document.getElementById('langSw');
+    if(sw){
+      sw.addEventListener('click', function(e){
+        var b = e.target.closest('button');
+        if(!b) return;
+        applyLang(b.getAttribute('data-lang'), { url: true, keepScroll: true });
+      });
+    }
 
     main.addEventListener('click', function(e){
       var navBtn = e.target.closest('[data-v]');
@@ -956,6 +1324,7 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
       var st = e.target.closest('#shopTabs button');
       if(st){
         var p = st.getAttribute('data-p');
+        UIQ.pane = p;
         Array.prototype.forEach.call(main.querySelectorAll('#shopTabs button'), function(b){ b.classList.toggle('on', b === st); });
         Array.prototype.forEach.call(main.querySelectorAll('.pane'), function(x){ x.classList.toggle('on', x.id === p); });
         return;
@@ -969,30 +1338,34 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
         if(kind === 'donki' && y === 0){
           var vv = document.getElementById('cVerdict');
           vv.className = 'verdict';
-          vv.textContent = '돈키 리스트에서 살 것을 먼저 체크해 주세요 🛍️';
+          vv.textContent = t(UI.donkiEmpty);
           return;
         }
-        document.getElementById('yenIn').value = (kind === 'shoe') ? SHOE.yen : y;
+        var yIn = document.getElementById('yenIn');
+        yIn.value = (kind === 'shoe') ? SHOE.yen : y;
+        UIQ.yen = String(yIn.value);
         calc();
         return;
       }
       if(e.target.closest('#resetAll')){
         var ok = true;
-        try{ ok = window.confirm('체크리스트와 쇼핑 표시를 모두 지울까요?'); }catch(err){ ok = true; }
+        try{ ok = window.confirm(t(UI.resetAsk)); }catch(err){ ok = true; }
         if(ok){
-          STATE.checks = {}; STATE.shop = {};
-          saveState(); paintCheck(); paintShop(); calc();
+          STATE.checks = {}; STATE.shop = {}; UIQ.yen = '';
+          saveState(); paintCheck(); paintShop();
+          var yi = document.getElementById('yenIn');
+          if(yi) yi.value = '';
+          calc();
         }
       }
     });
 
     main.addEventListener('input', function(e){
-      if(e.target.id === 'yenIn' || e.target.id === 'rateIn'){
-        calc();
-      }
+      if(e.target.id === 'yenIn'){ UIQ.yen = e.target.value; calc(); }
+      else if(e.target.id === 'rateIn'){ calc(); }
     });
     main.addEventListener('change', function(e){
-      if(e.target.id === 'feeIn'){ calc(); }
+      if(e.target.id === 'feeIn'){ UIQ.fee = e.target.value; calc(); }
       if(e.target.id === 'rateIn'){
         var r = n(e.target.value, 910);
         if(r > 0){ STATE.rate = r; saveState(); }
@@ -1002,15 +1375,12 @@ footer{margin:16px 4px 0;font-size:10.5px;color:var(--dim);line-height:1.7;text-
 
   /* ---------- 시작 ---------- */
   loadState();
-  build();
-  dday();
+  var urlLang = langParam();
+  LANG = urlLang || STATE.lang || 'ko';
+  STATE.lang = LANG;
+  if(urlLang) saveState();
+  renderAll();
   bind();
-  show(initialView(), false);
-  paintShop();
-  paintCheck();
-  var rateIn = document.getElementById('rateIn');
-  if(rateIn) rateIn.value = STATE.rate;
-  calc();
 })();
 </script>
 </body>

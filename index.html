@@ -731,7 +731,7 @@ body.sheetOpen{overflow:hidden}
     qrOpenBtn: function(n){ return S('QR 지갑 열기 · ' + n + '장', 'Open QR wallet · ' + n); },
     qrCardDesc: S('탑승권·입장권·바우처 사진을 한곳에. 게이트에서 바로 크게 띄워 보여줘요. 이 폰에만 저장되고 밖으로 나가지 않아요.',
                   'Boarding passes, tickets and vouchers in one place, shown full screen at the gate. Kept on this phone only.'),
-    qrChip:   function(nm, n){ return S('🎫 ' + nm + ' QR' + (n ? ' · ' + n : ''), '🎫 ' + (n ? n + ' ' : '') + nm); },
+    qrChip:   function(nm, n){ return S('🎫 ' + nm + ' QR' + (n ? ' · ' + n : ''), '🎫 ' + nm + (n ? ' · ' + n : '')); },
     qrNoStore: S('이 브라우저에서는 저장이 안 돼요 — 앱을 닫으면 사진이 사라져요',
                  'Saving is unavailable in this browser — the photos disappear when you close the app'),
     qrDelAsk: S('이 QR 사진을 지울까요?', 'Delete this QR photo?'),

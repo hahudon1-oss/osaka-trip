@@ -1869,7 +1869,10 @@ body.sheetOpen{overflow:hidden}
   }
   function toiletMapUrl(it, r){
     var target = (r && r.q) || (it && it.map && it.map.q) || (it && it.leg && it.leg.dir && it.leg.dir.d) || (it && it.tt ? t(it.tt) : '');
-    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('public toilet near ' + target);
+    if(/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/.test(target)){
+      return 'https://www.google.com/maps/search/' + encodeURIComponent('トイレ') + '/@' + target.replace(/\s+/g, '') + ',17z';
+    }
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(target + ' トイレ');
   }
   function restHtml(list, it){
     var h = '<details class="restBox"><summary><span>' + esc(t(UI.restTitle)) + '</span>' +

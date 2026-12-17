@@ -1196,12 +1196,12 @@ body.sheetOpen{overflow:hidden}
        leg:{kind:S('전철','Train'), sum:S('약 18분 · 200엔','about 18 min · ¥200'), steps:[
          {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('온천 → 벤텐초역 <em>JR 개찰구 · 2번선</em>','Onsen → Bentencho Station, <em>JR gates · platform 2</em>')},
          {m:'line', tag:'JR', c:L.jr, b:S('JR 오사카환상선 <em>외회전</em> · 니시쿠조·오사카 방면','JR Osaka Loop line, <em>outer loop</em> · toward Nishikujo and Osaka'), s:S('벤텐초 → 덴마 · 5정거장 13분 (니시쿠조·노다·후쿠시마·오사카 경유 · 18:31 → 18:44)','Bentencho → Temma · 5 stops, 13 min (via Nishikujo, Noda, Fukushima, Osaka · 18:31 → 18:44)')},
-         {m:'walk', b:S('도보 2분','Walk 2 min'), s:S('덴마역 개찰구 → 서쪽 <em>덴진바시스지 6정목</em> 아케이드','Out of the Temma Station gates, west into the <em>Tenjinbashisuji 6-chome</em> arcade')}
+         {m:'walk', b:S('도보 2분','Walk 2 min'), s:S('덴마역 개찰구 → 서쪽 <em>덴진바시스지 상점가</em> 아케이드(5정목)','Out of the Temma Station gates, west into the <em>Tenjinbashisuji</em> arcade (5-chome)')}
        ], dir:{o:P.soraniwa, d:P.tenma, l:S('전철 길찾기','Transit directions')}}},
-      {t:'18:45', ic:'🏮', tt:S('덴진바시스지 상점가 · 6정목','Tenjinbashisuji Shopping Street · 6-chome'),
-       sub:S('덴마역 도보 2분 · 6정목 → 4정목 아케이드 약 600m','2 min from Temma Station · 6-chome to 4-chome arcade, about 600 m'),
-       memo:S('일본에서 가장 긴 상점가(2.6km·600여 점포) 중 오늘은 <b>6정목 → 4정목</b>만 걸어요. 지붕이 있어 바람을 피하고, 초밥은 빼고 <b>야키니쿠·쿠시카츠·타코야키</b> 쪽으로.',
-              'The longest shopping street in Japan (2.6 km, 600+ shops); today just <b>6-chome → 4-chome</b>. It is roofed so the wind stays off. Skip sushi and walk toward <b>yakiniku, kushikatsu or takoyaki</b>.'),
+      {t:'18:45', ic:'🏮', tt:S('덴진바시스지 상점가 (5정목 입구)','Tenjinbashisuji Shopping Street (5-chome entrance)'),
+       sub:S('덴마역 도보 2분 · 5정목 → 4정목 아케이드 약 400m','2 min from Temma Station · 5-chome to 4-chome arcade, about 400 m'),
+       memo:S('일본에서 가장 긴 상점가(2.6km·600여 점포). 오늘은 <b>5정목(덴마역 앞) → 4정목 오기마치역</b>까지 약 400m만 걸어요 — 6정목은 여기서 600m 더 북쪽이라 생략. 지붕이 있어 바람을 피하고, 초밥은 빼고 <b>야키니쿠·쿠시카츠·타코야키</b> 쪽으로.',
+              'The longest shopping street in Japan (2.6 km, 600+ shops). Today just the <b>5-chome (by Temma Station) → 4-chome (Ogimachi Station)</b> stretch, about 400 m — 6-chome is another 600 m north, so skip it. It is roofed so the wind stays off. Skip sushi and walk toward <b>yakiniku, kushikatsu or takoyaki</b>.'),
        rest:[
          {i:'☕', t:S('아케이드 안 카페에서 10분 — 19:00 저녁 전에 몸 풀기','Ten minutes at a cafe in the arcade before the 19:00 dinner')}
        ],
@@ -1215,8 +1215,8 @@ body.sheetOpen{overflow:hidden}
        ], dir:{o:P.tenma, d:P.uchida, l:S('도보 길찾기','Walking directions'), mode:'walking'}},
        map:{q:P.uchida}},
       {t:'20:15', ic:'🍡', tt:S('상점가 산책 · 디저트','Stroll · dessert in the arcade'),
-       sub:S('4정목 → 3정목 · 20:30 마무리','4-chome → 3-chome · finish by 20:30'),
-       memo:S('식후에 4정목 아케이드에서 디저트나 편의점. 20:30엔 상점가를 나와 <b>오기마치역</b> 쪽으로 내려가요(도보 5분).',
+       sub:S('4정목 아케이드 · 20:30 마무리','4-chome arcade · finish by 20:30'),
+       memo:S('식후에 4정목 아케이드에서 디저트나 편의점. 20:30엔 상점가를 나와 <b>오기마치역</b>으로 내려가요(도보 5분).',
               'Dessert or a convenience store in the 4-chome arcade after dinner. Leave the street at 20:30 and walk five minutes down to <b>Ogimachi Station</b>.')},
       {t:'20:40', ic:'🚇', tt:S('오기마치 → 니혼바시 (숙소)','Ogimachi → Nippombashi (hotel)'),
        sub:S('8~9분 · 240엔 · 21:00 도착','8–9 min · ¥240 · arrive 21:00'),
@@ -1509,7 +1509,7 @@ body.sheetOpen{overflow:hidden}
     'd3|슈퍼 닌텐도 월드': S('<b>14:40까지 나와 15:10 요시 바우처</b>를 쓰고 15:20 월드 퇴장 — 재입장 불가라 나온 뒤엔 못 써요. 마리오 카트 싱글 60~70분, 동키콩 200분대는 패스.', '<b>Out by 14:40 for the 15:10 Yoshi voucher</b>, then leave the world at 15:20 — no re-entry, so it is lost once you are out. Mario Kart single rider 60–70 min; skip Donkey Kong at 200+.'),
     'd3|요시 스낵 아일랜드 · 푸드 바우처': S('<b>키노피오 카페가 아니에요.</b> 20:00 마감 · 닌텐도 월드 퇴장 전에 꼭 사용.', '<b>Not Kinopio’s Cafe.</b> Closes 20:00 and must be used before leaving Nintendo World.'),
     'd3|소라니와 온천 · OSAKA BAY TOWER': S('입욕세 <b>150엔/인</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. <b>18:15엔 나와</b> 덴진바시스지로 — 관내 저녁은 건너뛰어요. 타투 있으면 입장 불가, 마지막 입장 22:00.', 'The <b>¥150 bath tax each</b> goes at the staffed counter with the <b>physical Travel Wallet card</b>. <b>Out by 18:15</b> for Tenjinbashisuji — no dinner inside today. No entry with tattoos; last entry 22:00.'),
-    'd3|온천 → 덴마역 (덴진바시스지)': S('<b>벤텐초역 JR 2번선</b>에서 오사카환상선 <b>외회전</b>(니시쿠조·오사카 방면) 5정거장 13분, 200엔. 18:31 출발 → 18:44 덴마, 서쪽으로 나와 6정목 아케이드.', 'From <b>Bentencho JR platform 2</b> take the Osaka Loop line <b>outer loop</b> (toward Nishikujo and Osaka) 5 stops, 13 min, ¥200. Leave 18:31, Temma 18:44, then west into the 6-chome arcade.'),
+    'd3|온천 → 덴마역 (덴진바시스지)': S('<b>벤텐초역 JR 2번선</b>에서 오사카환상선 <b>외회전</b>(니시쿠조·오사카 방면) 5정거장 13분, 200엔. 18:31 출발 → 18:44 덴마, 서쪽으로 나와 상점가 아케이드.', 'From <b>Bentencho JR platform 2</b> take the Osaka Loop line <b>outer loop</b> (toward Nishikujo and Osaka) 5 stops, 13 min, ¥200. Leave 18:31, Temma 18:44, then west into the arcade.'),
     'd3|저녁 · 야키니쿠 우치다 덴마점': S('4정목-10-7 나폴리 덴진바시 빌딩 102호 · 덴마역 도보 1~2분 · 월 17:00~23:00 · 한국어 메뉴 O. 돌아갈 땐 <b>오기마치역</b>이 가까워요.', '4-10-7 Tenjinbashi, Napoli Tenjinbashi Bldg 102 · 1–2 min from Temma Station · Mon 17:00–23:00 · Korean menu. <b>Ogimachi Station</b> is closest for the trip back.'),
     'd3|오기마치 → 니혼바시 (숙소)': S('<b>오기마치역 사카이스지선 1번선</b> 덴가차야 방면 5정거장 8분, 240엔. 20:40 출발 → 니혼바시 21:00 전후, 8번 출구로 도보 7분.', 'Take the <b>Sakaisuji line from Ogimachi, platform 1</b>, toward Tengachaya — 5 stops, 8 min, ¥240. Leave 20:40, Nippombashi around 21:00, then 7 min on foot from Exit 8.'),
     'd4|체크아웃 · 1층 코인락커에 캐리어 3개': S('동전 준비, <b>충전기·카메라</b> 두고 나오지 않기. 12:24~12:45에 다시 찾아요.', 'Have coins ready and don’t leave the <b>chargers or camera</b>. Collect the bags again at 12:24–12:45.'),

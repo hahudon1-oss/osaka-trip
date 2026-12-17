@@ -715,8 +715,8 @@ body.sheetOpen{overflow:hidden}
     checkSub:   S('누르면 저장돼요 (앱을 닫아도 남아요)', "Taps are saved — they stay after you close the app"),
     secProg:    S('✅ 진행률', '✅ Progress'),
     secFare:    S('🚇 교통비 메모', '🚇 Transport budget'),
-    fareNote:   S('전철·지하철 1인 약 <b>2,200엔</b> — 우메다 240 + 기타하마 왕복 380 + USJ 왕복 1,160 + 온천 430 (공항은 셔틀이라 별도). <b>1인 3,000엔 충전</b>이면 충분해요.',
-                   'Trains and metro about <b>¥2,200 per person</b> — Umeda 240 + Kitahama return 380 + USJ return 1,160 + onsen 430 (the airport is by shuttle). <b>¥3,000 credit each</b> is plenty.'),
+    fareNote:   S('전철·지하철 1인 약 <b>1,820엔</b> — 우메다 240 + 기타하마 왕복 380 + 3일차 USJ 580 · 벤텐초 180 · 덴마 200 · 니혼바시 240 (공항은 셔틀이라 별도). <b>1인 3,000엔 충전</b>이면 충분해요.',
+                   'Trains and metro about <b>¥1,820 per person</b> — Umeda 240 + Kitahama return 380 + Day 3: USJ 580, Bentencho 180, Temma 200, Nippombashi 240 (the airport is by shuttle). <b>¥3,000 credit each</b> is plenty.'),
     secReset:   S('🔁 처음부터', '🔁 Start over'),
     resetBtn:   S('체크·쇼핑 표시 모두 지우기', 'Clear every check and shopping mark'),
     resetAsk:   S('체크리스트와 쇼핑 표시를 모두 지울까요?', 'Clear all checklist and shopping marks?'),
@@ -849,7 +849,11 @@ body.sheetOpen{overflow:hidden}
     kinkaku:'35.0393700,135.7292431',
     arashiyama:'35.0128769,135.6777748',
     parco:'34.6738473,135.5009574',
-    parco1:'34.6737216,135.5009170'
+    parco1:'34.6737216,135.5009170',
+    tenma:'34.7052057,135.5118543',
+    tenjinbashi:'34.7026186,135.5114968',
+    uchida:'34.7061309,135.5112993',
+    ogimachi:'34.7037154,135.5108915'
   };
 
   /* ---------- 노선 색 ---------- */
@@ -1078,20 +1082,20 @@ body.sheetOpen{overflow:hidden}
   },
   {
     id:'d3', tab:S('3일차','Day 3'), em:'🎢', date:'12/28', dow:S('월','Mon'), md:[12,28],
-    title:S('USJ 하루 → 소라니와 온천', 'A full day at USJ → Solaniwa Onsen'),
+    title:S('USJ 낮 → 소라니와 온천 → 덴진바시스지 저녁', 'USJ till mid-afternoon → Solaniwa Onsen → Tenjinbashisuji dinner'),
     tips:[
-      {i:'🎢', h:S('08:00 게이트 도착','At the gate by 08:00'),
-       t:S('가방 X-ray·금속탐지에 15~25분 걸려요. <b>07:10 숙소 출발</b>(약 35분·1인 580엔).',
-           'Bag X-ray and the metal check take 15–25 min. <b>Leave the hotel at 07:10</b> (about 35 min, ¥580 each).')},
-      {i:'🍄', h:S('요시 바우처는 "요시 스낵 아일랜드"','The Yoshi voucher is for “Yoshi’s Snack Island”'),
-       t:S('키노피오 카페가 아니에요(20:00 마감). <b>닌텐도 월드는 나오면 재입장 불가</b> — 나오기 전에 꼭 사용하세요.',
-           'not Kinopio’s Cafe (which closes at 20:00). <b>You cannot re-enter Nintendo World</b> — use it before you leave.')},
-      {i:'♨️', h:S('온천은 목욕 → 저녁 → 족욕','Onsen order: bath → dinner → foot bath'),
-       t:S('입욕세 <b>1인 150엔(3인 450엔)</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. 12/28은 B요금이라 차액 없음.',
-           'The <b>¥150 bath tax per person (¥450 for three)</b> goes at the staffed counter with the <b>physical Travel Wallet card</b>. 12/28 is B-rate, so no surcharge.')},
-      {i:'🚇', h:S('귀가는 지하철 (우버 X)','Take the metro back (not Uber)'),
-       t:S('벤텐초 <b>2A 출구</b> → 주오선 1번선 → 사카이스지혼마치 환승 → 니혼바시. 20:40 출발, 21:05~21:10 도착, 240엔.',
-           'Bentencho <b>Exit 2A</b> → Chuo line, platform 1 → change at Sakaisujihommachi → Nihombashi. Leave 20:40, arrive 21:05–21:10, ¥240.')}
+      {i:'🎢', h:S('08:00 게이트 · 15:30 퇴장','At the gate by 08:00 · out by 15:30'),
+       t:S('가방 X-ray·금속탐지에 15~25분 걸려요. <b>07:10 숙소 출발</b>(약 35분·1인 580엔). 오늘은 온천·덴진바시스지가 이어져 <b>15:30엔 메인 게이트</b>로 나와요.',
+           'Bag X-ray and the metal check take 15–25 min. <b>Leave the hotel at 07:10</b> (about 35 min, ¥580 each). Today runs on to the onsen and Tenjinbashisuji, so be <b>back at the main gate by 15:30</b>.')},
+      {i:'🍄', h:S('요시 바우처는 “요시 스낵 아일랜드”','The Yoshi voucher is for “Yoshi’s Snack Island”'),
+       t:S('키노피오 카페가 아니에요. <b>닌텐도 월드는 나오면 재입장 불가</b> — 14:40쯤 나와서 <b>15:10 바우처</b>를 쓰고 15:20에 월드를 나와요.',
+           'Not Kinopio’s Cafe. <b>You cannot re-enter Nintendo World</b> — come out around 14:40, use the <b>15:10 voucher</b>, and leave the world at 15:20.')},
+      {i:'♨️', h:S('온천은 목욕 → 족욕, 저녁은 밖에서','Onsen: bath then foot bath — dinner is outside'),
+       t:S('16:00 입장 → <b>18:15 출발</b>. 입욕세 <b>1인 150엔(3인 450엔)</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. 12/28은 B요금이라 차액 없음. <b>관내 저녁은 건너뛰어요.</b>',
+           'In at 16:00 and <b>out by 18:15</b>. The <b>¥150 bath tax per person (¥450 for three)</b> goes at the staffed counter with the <b>physical Travel Wallet card</b>. 12/28 is B-rate, so no surcharge. <b>No dinner inside today.</b>')},
+      {i:'🍢', h:S('저녁은 덴진바시스지 · 초밥 없이','Dinner on Tenjinbashisuji — no sushi'),
+       t:S('덴마역 2분, <b>야키니쿠 우치다 덴마점</b>(월 17:00~23:00 · 한국어 메뉴 O). 초밥집은 빼고 쿠시카츠·타코야키·오코노미야키도 후보예요. 귀가는 <b>오기마치역 사카이스지선</b> 20:40 → 니혼바시 21:00.',
+           'Two minutes from Temma Station: <b>Yakiniku Uchida, Temma</b> (Mon 17:00–23:00, Korean menu). Skip sushi — kushikatsu, takoyaki and okonomiyaki are the other options. Head back from <b>Ogimachi Station</b> on the Sakaisuji line at 20:40, Nippombashi by 21:00.')}
     ],
     items:[
       {t:'07:10', ic:'🚇', tt:S('숙소 → USJ (유니버설시티역)','Hotel → USJ (Universal City Station)'),
@@ -1145,12 +1149,12 @@ body.sheetOpen{overflow:hidden}
        memo:S('확약권은 <b>입장만</b> 보장해요(익스프레스 아님). 재입장 불가라 화장실은 미리.',
               'The timed ticket guarantees <b>entry only</b> (it is not Express). No re-entry, so use the restroom first.')},
       {t:'13:00', ic:'🏎️', tt:S('슈퍼 닌텐도 월드','Super Nintendo World'),
-       sub:S('15:30 퇴장','Leave 15:30'),
-       memo:S('마리오 카트(싱글 60~70분) 하나로 압축. <b>동키콩 트램카는 200분대 — 제외</b>. 파워업 밴드 없으면 미니게임 제한.',
-              'Do Mario Kart only (single rider 60–70 min). <b>Donkey Kong is 200+ min — skip it.</b> Without a Power-Up Band the mini-games are limited.'),
+       sub:S('15:20 월드 퇴장 · 15:30 게이트','leave the world 15:20 · gate 15:30'),
+       memo:S('마리오 카트(싱글 60~70분) 하나로 압축하고 14:40까지 나와요. <b>동키콩 트램카는 200분대 — 제외</b>. 파워업 밴드 없으면 미니게임 제한.',
+              'Do Mario Kart only (single rider 60–70 min) and be out by 14:40. <b>Donkey Kong is 200+ min — skip it.</b> Without a Power-Up Band the mini-games are limited.'),
        rest:[
          {i:'🚻', t:S('1UP 팩토리 옆 화장실 — 피크엔 붐비니 토관 입구에서 미리 다녀와요','Restroom by 1UP Factory — crowded at peak, so go at the pipe entrance first')},
-         {i:'☕', t:S('15:10 요시 스낵 아일랜드에서 간식으로 10분 앉아 쉬기','A 10-min sit with a snack at Yoshi’s Snack Island at 15:10')}
+         {i:'☕', t:S('15:10 요시 스낵 아일랜드에서 간식으로 10분 앉아 쉬기 — 월드 안 마지막 휴식','A 10-min sit with a snack at Yoshi’s Snack Island at 15:10 — the last break inside the world')}
        ],
        map:{q:P.nin}},
       {t:'15:10', ic:'🍳', tt:S('요시 스낵 아일랜드 · 푸드 바우처','Yoshi’s Snack Island · food voucher'),
@@ -1159,57 +1163,72 @@ body.sheetOpen{overflow:hidden}
        rest:[
          {i:'☕', t:S('바우처 간식으로 10분 앉아 쉬기 — 닌텐도 월드 안 마지막 휴식','A 10-min sit with the voucher snack — your last break inside Nintendo World')}
        ],
-       memo:S('<b>키노피오 카페가 아니에요.</b> 닌텐도 월드를 나가면 다시 못 들어오니 나오기 직전에 꼭 쓰세요.',
-              '<b>This is not Kinopio’s Cafe.</b> Once you leave Nintendo World you cannot go back, so use it just before you go.')},
-      {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹','Minion Park · Minion Mayhem'),
-       sub:S('60~80분 → 싱글 30~45분','60–80 min → single rider 30–45 min'),
+       memo:S('<b>키노피오 카페가 아니에요.</b> 닌텐도 월드를 나가면 다시 못 들어오니 나오기 직전(15:10)에 꼭 쓰고 15:20에 월드를 나와요.',
+              '<b>This is not Kinopio’s Cafe.</b> Once you leave Nintendo World you cannot go back, so use it right before you go (15:10) and step out at 15:20.')},
+      {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹 (선택)','Minion Park · Minion Mayhem (optional)'),
+       sub:S('오늘은 생략 · 15:30 게이트 퇴장','skipped today · gate exit at 15:30'),
        rest:[
          {i:'🚻', t:S('미니언 파크 입구 화장실','Restroom at the Minion Park entrance')},
-         {i:'☕', t:S('파크 안 벤치 휴식존에서 잠깐 — 17:00 퇴장 전 마지막 휴식','A short break on the benches inside the park — the last rest before the 17:00 exit')}
+         {i:'☕', t:S('파크 안 벤치 휴식존 — 게이트로 나가기 전 마지막 휴식','Benches inside the park — the last rest before the gate')}
        ],
-       memo:S('셋이 함께면 60~80분 — 16:00까지 줄을 서야 17:00 퇴장에 맞아요.',
-              'Together it is 60–80 min — get in line by 16:00 to leave by 17:00.')},
-      {t:'17:00', ic:'🚇', tt:S('USJ → 소라니와 온천 (벤텐초역)','USJ → Solaniwa Onsen (Bentencho Station)'),
-       sub:S('약 10~15분 · 180엔','about 10–15 min · ¥180'),
-       leg:{kind:S('전철','Train'), sum:S('10~15분 · 180엔','10–15 min · ¥180'), steps:[
-         {m:'walk', b:S('도보 5분','Walk 5 min'), s:S('USJ 게이트 → 유니버설시티역','USJ gate → Universal City Station')},
-         {m:'line', tag:'JR', c:L.jr, b:S('JR 유니버설시티 → 니시쿠조','JR Universal City → Nishikujo'), s:S('1정거장 · 180엔','1 stop · ¥180')},
-         {m:'line', tag:'JR', c:L.jr, b:S('환승 · 오사카환상선 벤텐초 방면','Change · Osaka Loop line toward Bentencho'),
-          s:S('니시쿠조 → 벤텐초 · 1정거장','Nishikujo → Bentencho · 1 stop')},
-         {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('벤텐초역 개찰구에서 <em>연결통로</em>로 온천까지 바로',
-                                                     'From the Bentencho ticket gates the <em>connecting walkway</em> runs straight to the onsen')}
+       memo:S('시간이 남으면 싱글라이더 30~45분(셋이 함께면 60~80분)이고, 그만큼 온천 입장이 17:00으로 밀려요. 오늘 저녁이 19:00 덴진바시스지라 <b>그대로면 건너뛰는 게 맞아요</b>.',
+              'With time to spare it is 30–45 min as a single rider (60–80 together), and the onsen start slides to 17:00. With dinner on Tenjinbashisuji at 19:00, <b>skipping it is the right call today</b>.')},
+      {t:'15:30', ic:'🚇', tt:S('USJ 퇴장 → 소라니와 온천 (벤텐초역)','Leave USJ → Solaniwa Onsen (Bentencho Station)'),
+       sub:S('도보 5분 + 전철 8분 · 180엔 · 15:50~16:00 도착','5 min walk + 8 min train · ¥180 · arrive 15:50–16:00'),
+       leg:{kind:S('전철','Train'), sum:S('약 20분 · 180엔','about 20 min · ¥180'), steps:[
+         {m:'walk', b:S('도보 5분','Walk 5 min'), s:S('USJ 메인 게이트 → 유니버설시티역 <em>1번선</em>','USJ main gate → Universal City Station, <em>platform 1</em>')},
+         {m:'line', tag:'JR', c:L.jr, b:S('JR 유메사키선 · 니시쿠조행','JR Yumesaki line · to Nishikujo'), s:S('유니버설시티 → 니시쿠조 · 2정거장 (15:37 → 15:42)','Universal City → Nishikujo · 2 stops (15:37 → 15:42)')},
+         {m:'line', tag:'JR', c:L.jr, b:S('환승 <em>4번선</em> · 오사카환상선 벤텐초 방면','Change to <em>platform 4</em> · Osaka Loop line toward Bentencho'), s:S('니시쿠조 → 벤텐초 · 1정거장 (15:43 → 15:45)','Nishikujo → Bentencho · 1 stop (15:43 → 15:45)')},
+         {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('벤텐초역 개찰구에서 <em>연결통로</em>로 온천까지 바로','From the Bentencho ticket gates the <em>connecting walkway</em> runs straight to the onsen')}
        ], dir:{o:P.usj, d:P.soraniwa, l:S('전철 길찾기','Transit directions')}}},
-      {t:'17:30', ic:'♨️', tt:S('소라니와 온천 · OSAKA BAY TOWER','Solaniwa Onsen · Osaka Bay Tower'),
-       sub:S('벤텐초역 직결 · 프런트에서 조이패스 QR 3장 교환','Direct from Bentencho Station · swap the 3 Joy Pass QRs at the front desk'),
-       memo:S('입욕세 <b>150엔/인 · 3인 450엔</b>은 유인 계산대에서 트래블월렛 실물카드로. 수건·유카타 포함, 암반욕은 19:00까지 별도. 타투 있으면 입장 불가. 입장 마감 22:00.',
-              'The <b>¥150 bath tax each · ¥450 for three</b> is paid at the staffed counter with the physical Travel Wallet card. Towels and yukata included; the rock bath is a separate charge until 19:00. No entry with tattoos. Last entry 22:00.'),
+      {t:'16:00', ic:'♨️', tt:S('소라니와 온천 · OSAKA BAY TOWER','Solaniwa Onsen · Osaka Bay Tower'),
+       sub:S('벤텐초역 직결 · 18:15 출발 · 프런트에서 조이패스 QR 3장 교환','direct from Bentencho Station · leave 18:15 · swap the 3 Joy Pass QRs at the front desk'),
+       memo:S('입욕세 <b>150엔/인 · 3인 450엔</b>은 유인 계산대에서 트래블월렛 실물카드로. 수건·유카타 포함, 암반욕은 19:00까지 별도. 목욕 → 정원 족욕으로 18:00까지, <b>관내 저녁은 건너뛰고</b> 덴진바시스지에서 먹어요. 타투 있으면 입장 불가, 입장 마감 22:00.',
+              'The <b>¥150 bath tax each · ¥450 for three</b> is paid at the staffed counter with the physical Travel Wallet card. Towels and yukata included; the rock bath is a separate charge until 19:00. Bath, then the garden foot bath, until 18:00 — <b>skip dinner inside</b> and eat on Tenjinbashisuji. No entry with tattoos. Last entry 22:00.'),
        qr:'joy',
        rest:[
          {i:'🚻', t:S('2F 탈의실·로비 화장실 — 목욕 전후로 여기','2F changing room and lobby restrooms — before and after the bath')},
-         {i:'☕', t:S('정원 족욕에서 15분 — 저녁 전에 다리 풀기','15 min at the garden foot bath — legs before dinner')}
+         {i:'☕', t:S('정원 족욕에서 15분 — 18:15 출발 전에 다리 풀기','15 min at the garden foot bath — legs before the 18:15 exit')}
        ],
        map:{q:P.soraniwa}},
-      {t:'19:10', ic:'🍱', tt:S('관내 저녁 · 구이다오레 요코초','Dinner inside · Guida Ore Yokocho'),
-       sub:S('주문 마감 21:30 · 별도 결제','last order 21:30 · paid separately'),
-       memo:S('목욕 → 저녁 → <b>정원 족욕</b> 순서. 대욕장 22:30, 폐관 23:00.',
-              'Order: bath → dinner → <b>foot bath in the garden</b>. Main bath to 22:30, closes 23:00.')},
-      {t:'20:40', ic:'🚇', tt:S('온천 → 숙소 (니혼바시)','Onsen → hotel (Nihombashi)'),
-       sub:S('14~19분 · 240엔','14–19 min · ¥240'),
-       leg:{kind:S('지하철','Metro'), sum:S('14~19분 · 240엔','14–19 min · ¥240'), steps:[
-         {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('온천 → 벤텐초역 <em>2A 출구</em>(Osaka Metro 쪽)',
-                                                       'Onsen → Bentencho Station <em>Exit 2A</em> (Osaka Metro side)')},
-         {m:'line', tag:'C', c:L.chuo, b:S('주오선 1번선 · 4정거장','Chuo line, platform 1 · 4 stops'),
-          s:S('벤텐초 → 사카이스지혼마치 (사카이스지혼마치·학연나라토미가오카 방면)',
-              'Bentencho → Sakaisujihommachi (toward Sakaisujihommachi / Gakken Nara-Tomigaoka)')},
-         {m:'line', tag:'K', c:L.sakaisuji, b:S('환승 · 사카이스지선 · 2정거장','Change · Sakaisuji line · 2 stops'),
-          s:S('사카이스지혼마치 → 니혼바시 (덴가차야 방면)','Sakaisujihommachi → Nihombashi (toward Tengachaya)')},
-         {m:'walk', b:S('도보 7분','Walk 7 min'), s:S('니혼바시역 8번 출구 → 숙소 (21:05~21:10 도착)',
-                                                     'Nihombashi Exit 8 → hotel (arrive 21:05–21:10)')}
-       ], dir:{o:P.soraniwa, d:P.stay, l:S('숙소까지 지하철 길찾기','Metro directions to the hotel')}}},
-      {t:'21:10', ic:'🌙', tt:S('숙소 도착 · 다음 날 체크아웃 준비','Back at the hotel · prep for checkout'),
+      {t:'18:20', ic:'🚇', tt:S('온천 → 덴마역 (덴진바시스지)','Onsen → Temma Station (Tenjinbashisuji)'),
+       sub:S('12~13분 · 200엔 · 18:45 도착','12–13 min · ¥200 · arrive 18:45'),
+       leg:{kind:S('전철','Train'), sum:S('약 18분 · 200엔','about 18 min · ¥200'), steps:[
+         {m:'walk', b:S('도보 2~3분','Walk 2–3 min'), s:S('온천 → 벤텐초역 <em>JR 개찰구 · 2번선</em>','Onsen → Bentencho Station, <em>JR gates · platform 2</em>')},
+         {m:'line', tag:'JR', c:L.jr, b:S('JR 오사카환상선 <em>외회전</em> · 니시쿠조·오사카 방면','JR Osaka Loop line, <em>outer loop</em> · toward Nishikujo and Osaka'), s:S('벤텐초 → 덴마 · 5정거장 13분 (니시쿠조·노다·후쿠시마·오사카 경유 · 18:31 → 18:44)','Bentencho → Temma · 5 stops, 13 min (via Nishikujo, Noda, Fukushima, Osaka · 18:31 → 18:44)')},
+         {m:'walk', b:S('도보 2분','Walk 2 min'), s:S('덴마역 개찰구 → 서쪽 <em>덴진바시스지 6정목</em> 아케이드','Out of the Temma Station gates, west into the <em>Tenjinbashisuji 6-chome</em> arcade')}
+       ], dir:{o:P.soraniwa, d:P.tenma, l:S('전철 길찾기','Transit directions')}}},
+      {t:'18:45', ic:'🏮', tt:S('덴진바시스지 상점가 · 6정목','Tenjinbashisuji Shopping Street · 6-chome'),
+       sub:S('덴마역 도보 2분 · 6정목 → 4정목 아케이드 약 600m','2 min from Temma Station · 6-chome to 4-chome arcade, about 600 m'),
+       memo:S('일본에서 가장 긴 상점가(2.6km·600여 점포) 중 오늘은 <b>6정목 → 4정목</b>만 걸어요. 지붕이 있어 바람을 피하고, 초밥은 빼고 <b>야키니쿠·쿠시카츠·타코야키</b> 쪽으로.',
+              'The longest shopping street in Japan (2.6 km, 600+ shops); today just <b>6-chome → 4-chome</b>. It is roofed so the wind stays off. Skip sushi and walk toward <b>yakiniku, kushikatsu or takoyaki</b>.'),
+       rest:[
+         {i:'☕', t:S('아케이드 안 카페에서 10분 — 19:00 저녁 전에 몸 풀기','Ten minutes at a cafe in the arcade before the 19:00 dinner')}
+       ],
+       map:{q:P.tenjinbashi}},
+      {t:'19:00', ic:'🥩', tt:S('저녁 · 야키니쿠 우치다 덴마점','Dinner · Yakiniku Uchida, Temma'),
+       sub:S('월 17:00~23:00 · 덴마역 도보 1~2분','Mon 17:00–23:00 · 1–2 min from Temma Station'),
+       memo:S('흑모와규 야키니쿠에 <b>한국어 메뉴 있어요</b>. 4정목-10-7 나폴리 덴진바시 빌딩 102호(평점 4.8 · 리뷰 4,700). <b>초밥은 없습니다</b> — 다른 후보는 쿠시카츠 시치후쿠진 덴마역전점(월 12:00~23:00)·타코야키 와나카 덴마점(월 11:00~21:00)·오코노미야키. 돌아갈 땐 <b>오기마치역</b>이 가까워요.',
+              'Kuroge Wagyu yakiniku with a <b>Korean menu</b>. 4-10-7 Tenjinbashi, Napoli Tenjinbashi Bldg 102 (rated 4.8 from 4,700 reviews). <b>No sushi</b> — the other options are kushikatsu at Shichifukujin Temma-ekimae (Mon 12:00–23:00), takoyaki at Wanaka Temma (Mon 11:00–21:00), or okonomiyaki. <b>Ogimachi Station</b> is closest for the trip back.'),
+       leg:{kind:S('도보','Walk'), sum:S('2분 · 0.2km','2 min · 0.2 km'), steps:[
+         {m:'walk', b:S('도보 1~2분','Walk 1–2 min'), s:S('덴마역 개찰구 → 서쪽 아케이드 → 4정목-10 빌딩 102호','Temma Station gates → west into the arcade → 4-10-7, room 102')}
+       ], dir:{o:P.tenma, d:P.uchida, l:S('도보 길찾기','Walking directions'), mode:'walking'}},
+       map:{q:P.uchida}},
+      {t:'20:15', ic:'🍡', tt:S('상점가 산책 · 디저트','Stroll · dessert in the arcade'),
+       sub:S('4정목 → 3정목 · 20:30 마무리','4-chome → 3-chome · finish by 20:30'),
+       memo:S('식후에 4정목 아케이드에서 디저트나 편의점. 20:30엔 상점가를 나와 <b>오기마치역</b> 쪽으로 내려가요(도보 5분).',
+              'Dessert or a convenience store in the 4-chome arcade after dinner. Leave the street at 20:30 and walk five minutes down to <b>Ogimachi Station</b>.')},
+      {t:'20:40', ic:'🚇', tt:S('오기마치 → 니혼바시 (숙소)','Ogimachi → Nippombashi (hotel)'),
+       sub:S('8~9분 · 240엔 · 21:00 도착','8–9 min · ¥240 · arrive 21:00'),
+       leg:{kind:S('지하철','Metro'), sum:S('8분 · 240엔','8 min · ¥240'), steps:[
+         {m:'walk', b:S('도보 5분','Walk 5 min'), s:S('상점가 4정목 → 오기마치역 <em>1번 출구</em>(사카이스지선)','Tenjinbashisuji 4-chome → Ogimachi Station, <em>Exit 1</em> (Sakaisuji line)')},
+         {m:'line', tag:'K', c:L.sakaisuji, b:S('사카이스지선 1번선 · 덴가차야 방면','Sakaisuji line, platform 1 · toward Tengachaya'), s:S('오기마치 → 니혼바시 · 5정거장 8분 (남모리마치·기타하마·사카이스지혼마치·나가호리바시 경유)','Ogimachi → Nippombashi · 5 stops, 8 min (via Minamimorimachi, Kitahama, Sakaisujihommachi, Nagahoribashi)')},
+         {m:'walk', b:S('도보 7분','Walk 7 min'), s:S('니혼바시역 8번 출구 → 숙소 (21:00~21:05 도착)','Nippombashi Exit 8 → hotel (arrive 21:00–21:05)')}
+       ], dir:{o:P.ogimachi, d:P.stay, l:S('숙소까지 지하철 길찾기','Metro directions to the hotel')}}},
+      {t:'21:00', ic:'🌙', tt:S('숙소 도착 · 다음 날 체크아웃 준비','Back at the hotel · prep for checkout'),
        sub:S('짐 싸기','packing'),
-       memo:S('우버(3,800~4,500엔) 대신 지하철로 왔어요. 내일 08:30 체크아웃 — 캐리어 3개 정리.',
-              'We took the metro instead of an Uber (¥3,800–4,500). Checkout tomorrow 08:30 — get the 3 suitcases ready.')}
+       memo:S('온천 → 덴진바시스지 → 지하철로 한 바퀴. 내일 08:30 체크아웃 — 캐리어 3개 정리하고 1층 코인락커 동전 준비.',
+              'Onsen → Tenjinbashisuji → metro, one loop. Checkout tomorrow 08:30 — get the 3 suitcases ready and keep coins for the 1F lockers.')}
     ]
   },
   {
@@ -1405,6 +1424,8 @@ body.sheetOpen{overflow:hidden}
     {keys:['사카이스지혼마치'], jp:'堺筋本町', kr:'사카이스지혼마치', rm:'Sakaisujihommachi', en:'Sakaisujihommachi'},
     {keys:['기타하마','Kitahama'], jp:'北浜', kr:'기타하마', rm:'Kitahama', en:'Kitahama'},
     {keys:['벤텐초','Bentencho'], jp:'弁天町', kr:'벤텐초', rm:'Bentencho', en:'Bentencho'},
+    {keys:['덴마','Temma'], jp:'天満', kr:'덴마', rm:'Tenma', en:'Temma'},
+    {keys:['오기마치','Ogimachi'], jp:'扇町', kr:'오기마치', rm:'Ogimachi', en:'Ogimachi'},
     {keys:['우메다','Umeda'], jp:'梅田', kr:'우메다', rm:'Umeda', en:'Umeda'},
     {keys:['난바','Namba'], jp:'難波', kr:'난바', rm:'Namba', en:'Namba'}
   ];
@@ -1485,10 +1506,12 @@ body.sheetOpen{overflow:hidden}
     'd2|PARCO 1F PORTER · 2F 오니츠카타이거': S('포터는 1F INTERNATIONAL GATE, <b>19:30까지 계산 줄</b>. 오니츠카는 NIPPON MADE 구경만.', 'Porter is 1F INTERNATIONAL GATE with a <b>19:30 checkout line</b>. Just look at NIPPON MADE upstairs.'),
     'd2|도톤보리 이마이 본점': S('예약 불가·138석, 수요일 휴무. L.O 21:00이라 <b>20:10 입장</b>이 마지노선.', 'No reservations, 138 seats, closed Wednesdays. Last order 21:00, so <b>20:10 entry</b> is the limit.'),
     'd3|USJ 게이트 도착 · 가방 검사': S('가방 검사 <b>15~25분</b>. 캔·유리·외부 음식 반입 금지, 입장권 QR 3장은 리더기에 직접.', 'Bag check takes <b>15–25 min</b>. No cans, glass or outside food; scan the 3 ticket QRs yourself.'),
-    'd3|슈퍼 닌텐도 월드': S('<b>나가기 전에 요시 스낵 아일랜드에서 바우처 사용(15:10)</b> — 재입장 불가라 나온 뒤엔 못 써요. 마리오 카트 싱글 60~70분, 동키콩 200분대는 패스.', '<b>Use the Yoshi’s Snack Island voucher before leaving (15:10)</b> — no re-entry, so it is lost once you are out. Mario Kart single rider 60–70 min; skip Donkey Kong at 200+.'),
+    'd3|슈퍼 닌텐도 월드': S('<b>14:40까지 나와 15:10 요시 바우처</b>를 쓰고 15:20 월드 퇴장 — 재입장 불가라 나온 뒤엔 못 써요. 마리오 카트 싱글 60~70분, 동키콩 200분대는 패스.', '<b>Out by 14:40 for the 15:10 Yoshi voucher</b>, then leave the world at 15:20 — no re-entry, so it is lost once you are out. Mario Kart single rider 60–70 min; skip Donkey Kong at 200+.'),
     'd3|요시 스낵 아일랜드 · 푸드 바우처': S('<b>키노피오 카페가 아니에요.</b> 20:00 마감 · 닌텐도 월드 퇴장 전에 꼭 사용.', '<b>Not Kinopio’s Cafe.</b> Closes 20:00 and must be used before leaving Nintendo World.'),
-    'd3|소라니와 온천 · OSAKA BAY TOWER': S('입욕세 <b>150엔/인</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. 타투 있으면 입장 불가, 마지막 입장 22:00.', 'The <b>¥150 bath tax each</b> goes at the staffed counter with the <b>physical Travel Wallet card</b>. No entry with tattoos; last entry 22:00.'),
-    'd3|온천 → 숙소 (니혼바시)': S('우버(3,800~4,500엔) 대신 <b>벤텐초 2A 출구</b> 지하철. 20:40 출발 → 21:05~21:10 도착, 240엔.', 'Take the metro from <b>Bentencho Exit 2A</b> instead of an Uber (¥3,800–4,500). Leave 20:40, arrive 21:05–21:10, ¥240.'),
+    'd3|소라니와 온천 · OSAKA BAY TOWER': S('입욕세 <b>150엔/인</b>은 유인 계산대에서 <b>트래블월렛 실물카드</b>로. <b>18:15엔 나와</b> 덴진바시스지로 — 관내 저녁은 건너뛰어요. 타투 있으면 입장 불가, 마지막 입장 22:00.', 'The <b>¥150 bath tax each</b> goes at the staffed counter with the <b>physical Travel Wallet card</b>. <b>Out by 18:15</b> for Tenjinbashisuji — no dinner inside today. No entry with tattoos; last entry 22:00.'),
+    'd3|온천 → 덴마역 (덴진바시스지)': S('<b>벤텐초역 JR 2번선</b>에서 오사카환상선 <b>외회전</b>(니시쿠조·오사카 방면) 5정거장 13분, 200엔. 18:31 출발 → 18:44 덴마, 서쪽으로 나와 6정목 아케이드.', 'From <b>Bentencho JR platform 2</b> take the Osaka Loop line <b>outer loop</b> (toward Nishikujo and Osaka) 5 stops, 13 min, ¥200. Leave 18:31, Temma 18:44, then west into the 6-chome arcade.'),
+    'd3|저녁 · 야키니쿠 우치다 덴마점': S('4정목-10-7 나폴리 덴진바시 빌딩 102호 · 덴마역 도보 1~2분 · 월 17:00~23:00 · 한국어 메뉴 O. 돌아갈 땐 <b>오기마치역</b>이 가까워요.', '4-10-7 Tenjinbashi, Napoli Tenjinbashi Bldg 102 · 1–2 min from Temma Station · Mon 17:00–23:00 · Korean menu. <b>Ogimachi Station</b> is closest for the trip back.'),
+    'd3|오기마치 → 니혼바시 (숙소)': S('<b>오기마치역 사카이스지선 1번선</b> 덴가차야 방면 5정거장 8분, 240엔. 20:40 출발 → 니혼바시 21:00 전후, 8번 출구로 도보 7분.', 'Take the <b>Sakaisuji line from Ogimachi, platform 1</b>, toward Tengachaya — 5 stops, 8 min, ¥240. Leave 20:40, Nippombashi around 21:00, then 7 min on foot from Exit 8.'),
     'd4|체크아웃 · 1층 코인락커에 캐리어 3개': S('동전 준비, <b>충전기·카메라</b> 두고 나오지 않기. 12:24~12:45에 다시 찾아요.', 'Have coins ready and don’t leave the <b>chargers or camera</b>. Collect the bags again at 12:24–12:45.'),
     'd4|돈카츠 겐야 · 기타하마점': S('<b>화요일 휴무 이력</b> — 인스타 @tonkatsu_genya 12월 휴무표 확인. 쉬면 우메다에서 점심 먹고 12:40 복귀.', 'It <b>has closed on Tuesdays</b> — check @tonkatsu_genya for December. If shut, eat in Umeda and be back by 12:40.'),
     'd4|INNN 샌딩 픽업 · 숙소 앞': S('<b>12:50까지 숙소 앞</b>, 카톡 innntravel 탑승 QR 제시. 13:00~13:15 출발.', '<b>In front of the hotel by 12:50</b> with the innntravel boarding QR from KakaoTalk. Leaves 13:00–13:15.'),
@@ -1533,18 +1556,18 @@ body.sheetOpen{overflow:hidden}
      target:'슈퍼 닌텐도 월드',
      extra:{label:S('★ 요시 바우처 카드', '★ Yoshi voucher card'), target:'요시 스낵 아일랜드 · 푸드 바우처'},
      map:P.nin},
-    {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹', 'Minion Park · Minion Mayhem'),
-     mt:S('60~80분 · 싱글 30~45분', '60–80 min · single rider 30–45 min'),
-     tip:S('<b>16:00까지 줄을 서야</b> 17:00 퇴장에 맞아요. 셋이 함께 타면 60~80분을 잡으세요.', '<b>Be in line by 16:00</b> to leave by 17:00. Allow 60–80 min if all three ride together.'),
+    {t:'15:30', ic:'🍌', tt:S('미니언 파크 · 미니언 메이헤믹 (선택)', 'Minion Park · Minion Mayhem (optional)'),
+     mt:S('오늘은 생략 · 싱글 30~45분, 함께 60~80분', 'skipped today · 30–45 min single, 60–80 together'),
+     tip:S('시간이 남으면 싱글라이더로 30~45분이지만 온천 입장이 17:00으로 밀려요. 저녁이 19:00 덴진바시스지라 <b>오늘은 건너뛰는 게 맞아요</b>.', 'With spare time the single-rider line is 30–45 min, but the onsen start slides to 17:00. With dinner on Tenjinbashisuji at 19:00, <b>skipping it is the right call today</b>.'),
      rest:[{i:'🚻', t:S('미니언 파크 입구 화장실','Restroom at the Minion Park entrance')},
-           {i:'☕', t:S('파크 안 벤치 휴식존 — 17:00 퇴장 전 마지막 휴식','Benches inside the park — the last rest before the 17:00 exit')}],
-     target:'미니언 파크 · 미니언 메이헤믹'},
-    {t:'17:00', ic:'♨️', tt:S('메인 게이트 퇴장 → 소라니와 온천', 'Leave the main gate → Solaniwa Onsen'),
-     mt:S('도보 5분 + 전철 10~15분 · 180엔', '5 min walk + 10–15 min train · ¥180'),
-     tip:S('유니버설시티역 → 니시쿠조 → 벤텐초. 벤텐초역 개찰구에서 연결통로로 온천까지 바로 이어져요.', 'Universal City → Nishikujo → Bentencho. From the Bentencho ticket gates a walkway runs straight to the onsen.'),
+           {i:'☕', t:S('파크 안 벤치 휴식존 — 게이트로 나가기 전 마지막 휴식','Benches inside the park — the last rest before the gate')}],
+     target:'미니언 파크 · 미니언 메이헤믹 (선택)'},
+    {t:'15:30', ic:'♨️', tt:S('메인 게이트 퇴장 → 소라니와 온천', 'Leave the main gate → Solaniwa Onsen'),
+     mt:S('도보 5분 + 전철 8분 · 180엔', '5 min walk + 8 min train · ¥180'),
+     tip:S('유니버설시티역 <b>1번선</b> 유메사키선(니시쿠조행) → 니시쿠조 <b>4번선</b> 환승 → 벤텐초 1정거장. 개찰구에서 연결통로로 온천까지 바로 이어져요.', 'Universal City <b>platform 1</b> on the Yumesaki line (to Nishikujo) → change to <b>platform 4</b> → one stop to Bentencho. From the ticket gates a walkway runs straight to the onsen.'),
      rest:[{i:'🚻', t:S('온천 2F 탈의실·로비 — 목욕 전후로','Onsen 2F changing room and lobby — before and after the bath')},
-           {i:'☕', t:S('정원 족욕에서 15분 — 저녁 전에 다리 풀기','15 min at the garden foot bath — legs before dinner')}],
-     target:'USJ → 소라니와 온천 (벤텐초역)', map:P.soraniwa}
+           {i:'☕', t:S('정원 족욕에서 15분 — 18:15 출발 전에 다리 풀기','15 min at the garden foot bath — legs before the 18:15 exit')}],
+     target:'USJ 퇴장 → 소라니와 온천 (벤텐초역)', map:P.soraniwa}
   ];
 
   function dayById(id){
